@@ -1,0 +1,54 @@
+## Overview
+
+Pi Control Center is an administration panel for managing and monitoring services on a Raspberry Pi. It brings application development into a small self-hosted Linux environment.
+
+## Problem statement
+
+A Raspberry Pi can host multiple services. A central interface provides a place to work with those services instead of treating each one as an isolated task.
+
+## Objectives
+
+- Provide a service administration and monitoring interface.
+- Work within a lightweight Linux environment.
+- Support a Progressive Web App experience.
+
+## Technical architecture
+
+The confirmed stack includes Python, FastAPI, Jinja2 and SQLite, with Linux, systemd and Tailscale in the environment. Exact service boundaries, access policies and network topology are pending documentation. No sensitive infrastructure details are published.
+
+## Technology stack
+
+- Python and FastAPI.
+- Jinja2 templates.
+- SQLite.
+- Linux and systemd.
+- Tailscale.
+- Progressive Web App.
+
+## Engineering challenges
+
+Service administration crosses the boundary between a web application and operating system processes. The specific authorization, command execution and error-handling mechanisms require documentation before their behavior can be described here.
+
+## Key decisions
+
+The supplied stack combines a Python web framework, server-rendered templates and a local relational database. The original rationale and alternatives considered have not yet been documented.
+
+## Implementation
+
+Service management and monitoring on Raspberry Pi are the confirmed scope. Operational screenshots, supported controls and implementation details remain pending documentation.
+
+## Results
+
+No uptime measurements, performance results or release status have been supplied. The visual used in the project listing is a conceptual illustration, not a live service monitor.
+
+## Lessons learned
+
+A retrospective on running and administering this system has not yet been published.
+
+## Future improvements
+
+Document the supported service operations, access model, PWA behavior and backup strategy using verified implementation evidence.
+
+## Repository and demo
+
+No public repository or live demo is currently configured.

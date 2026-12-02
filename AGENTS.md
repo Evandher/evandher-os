@@ -1,0 +1,40 @@
+# Working on Evandher OS
+
+## Conventions and architecture
+
+- pnpm 10.20.0, Node 22.14+, strict TypeScript. Keep the lockfile synchronized.
+- No untyped `any`, suppressed lint or disabled type checks to conceal defects.
+- Prettier formatting; ESLint must have zero warnings.
+- Server Components by default; isolate browser APIs/state in Client Components.
+- Identity/links: `src/config/site.ts`. Experience/education: `src/data/profile.ts`. Listings: `src/data`. Writing: `src/content`.
+- Register MDX in server-only `src/lib/mdx.ts`. MDX is trusted code, never untrusted uploads.
+- Semantic tokens belong in `globals.css`; maintain both themes, reduced motion and print styles.
+- The current direction is Personal OS — Engineering Workspace. Preserve the persistent application shell and modular overview; do not restore a traditional navbar/hero/footer hierarchy.
+- Shell/module styles live in `workspace.css`. Keep the shell outside route transitions. Navigation groups and route labels must come from central metadata.
+- Version information must come from the package manifest. The clock uses America/Panama with a stable server snapshot. Never invent service health, build times or activity.
+- Avoid artificial architectural layers, databases, authentication and external services.
+
+## Content and security
+
+- All visible content must be professional English.
+- Never invent dates, metrics, employers, clients, certifications, project status or outcomes.
+- Missing evidence must be omitted or marked pending documentation.
+- MoneyFlow currently uses GeneXus/WorkWithPlus; its future rebuild is not delivered.
+- AWS Cloud Practitioner is study in progress, not an earned certification.
+- Keep personal projects, professional experience, experiments and plans distinct.
+- Availability stays disabled until explicitly configured. Only verified channels and real downloads may render.
+- No fake links, fake form success, decorative buttons or simulated telemetry.
+- Never expose credentials, proprietary code, client data or private infrastructure.
+- Public deployment and repository publication require user authorization.
+
+## Testing and definition of done
+
+- Run `pnpm check` after meaningful changes and `pnpm test:e2e` for route/UI/content changes.
+- Update content-contract tests when adding entries; keep registry/files in sync.
+- Verify keyboard navigation, mobile navigation, filters, themes and dialog focus.
+- Verify persisted sidebar state, compact-rail tooltips, dynamic breadcrumbs and the mobile navigation dialog. Preserve Tab/Shift+Tab wrapping, Escape and focus return, including sidebar-to-palette transfer.
+- Check 360/390/768/1024/1440/1920px and inspect desktop/mobile screenshots.
+- Preserve semantics, contrast, focus, skip link and reduced motion. Automated scans complement manual review.
+- Maintain SEO and working links; configure a real public URL before launch.
+- Keep documentation and QA results accurate. Never claim unexecuted checks.
+- Preserve unrelated work; do not delete files without a valid reason.

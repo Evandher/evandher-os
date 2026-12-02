@@ -1,0 +1,67 @@
+## Overview
+
+Evandher OS is a Personal OS — Engineering Workspace, accessible in the browser. Its persistent application shell connects professional experience, personal project applications, technical knowledge and experimental notebooks in one navigable environment.
+
+## Problem statement
+
+A portfolio needs to communicate both the person and the engineering behind the work. It also needs to grow without duplicating profile information or turning content updates into layout changes.
+
+## Objectives
+
+- Make experience and selected work easy to navigate.
+- Give long-form project content a consistent structure.
+- Keep personal information centralized and factual.
+- Support keyboard navigation, responsive layouts and reduced motion.
+- Prepare a static-first Next.js application for Vercel.
+
+## Technical architecture
+
+Next.js App Router renders content using Server Components by default. Dynamic project and lab routes are generated from known content at build time. A persistent client shell receives server-validated navigation and page labels. Client Components handle the command palette, sidebar preference, theme controls, project filtering, Panama clock and browser printing.
+
+Project metadata is validated with Zod. Long-form content lives in local MDX modules imported through an explicit server-only content registry. No database, authentication service or external CMS is needed.
+
+## Technology stack
+
+Next.js, React, strict TypeScript, Tailwind CSS, Motion, Lucide React, MDX and Zod. Development tools include pnpm, ESLint, Prettier, Vitest and Playwright.
+
+## Engineering challenges
+
+The theme preference must apply before the initial paint and respond to system settings. The command palette must support keyboard selection, focus containment and Escape. Project metadata and MDX modules must remain in sync as content grows.
+
+## Key decisions
+
+### A deliberately small content system
+
+Typed metadata powers listings and filtering; MDX handles long-form writing. Explicit imports make the build predictable and keep content compilation on the server.
+
+### A persistent Personal OS shell
+
+Grouped navigation, contextual breadcrumbs, a local clock and a discreet status bar frame every page. The overview is a modular dashboard: identity, system profile, capabilities, project applications, technology ecosystem, documented professional record and lab notebooks. Native mobile navigation preserves a direct path to each view.
+
+The system architecture view documents this application’s actual content pipeline. The status bar identifies static content and the package version rather than simulating infrastructure telemetry. Sidebar and theme preferences persist locally.
+
+### Honest configuration defaults
+
+Availability is disabled by default. Contact links and downloads appear only when configured. Canonical URLs and the sitemap require a real public site URL.
+
+## Implementation
+
+CSS custom properties define both color themes, graphite sidebar surfaces, spacing, typography and motion. Local Latin subsets of Geist avoid runtime font requests. Project covers are lightweight visual compositions rather than unverified application screenshots. The shared shell remains mounted during route changes; an isolated template supplies a short translation-only transition that respects reduced motion.
+
+Semantic landmarks, a skip link, visible focus states and native modal dialog behavior support accessibility. A print stylesheet turns the résumé into a browser-exportable document. Vitest covers data and utility behavior; Playwright exercises visitor journeys and automated accessibility checks.
+
+## Results
+
+The application includes the overview, about, projects, experience, technology stack, system architecture, lab, contact and résumé views, plus project and experiment details. Validation results and the scope of actual performance measurements are recorded in the repository’s QA report. Scores from earlier designs do not imply the current shell’s performance.
+
+## Lessons learned
+
+Separating confirmed information from pending documentation keeps the portfolio credible. Central configuration also makes missing channels safe: the interface can omit them without simulated behavior.
+
+## Future improvements
+
+Add verified project screenshots, fuller implementation retrospectives and configured professional contact channels. Measure real performance after deployment and use those results to guide optimization.
+
+## Repository and demo
+
+Public repository and deployment links will appear when configured. This page does not invent either URL.
