@@ -16,7 +16,7 @@ A portfolio needs to communicate both the person and the engineering behind the 
 
 ## Technical architecture
 
-Next.js App Router renders content using Server Components by default. Dynamic project and lab routes are generated from known content at build time. A persistent client shell receives server-validated navigation and page labels. Client Components handle the command palette, sidebar preference, theme controls, project filtering, Panama clock and browser printing.
+Next.js App Router renders content using Server Components by default. Dynamic project and lab routes are generated from known content at build time. A persistent client shell receives server-validated navigation and page labels. Client Components handle the command palette, window management, theme controls, project filtering, Panama clock and browser printing.
 
 Project metadata is validated with Zod. Long-form content lives in local MDX modules imported through an explicit server-only content registry. No database, authentication service or external CMS is needed.
 
@@ -36,9 +36,9 @@ Typed metadata powers listings and filtering; MDX handles long-form writing. Exp
 
 ### A persistent Personal OS shell
 
-Grouped navigation, contextual breadcrumbs, a local clock and a discreet status bar frame every page. The overview is a modular dashboard: identity, system profile, capabilities, project applications, technology ecosystem, documented professional record and lab notebooks. Native mobile navigation preserves a direct path to each view.
+Desktop icons, an application launcher and a dock open independent application windows. Windows move, resize, snap, maximize, minimize and close. Content apps use allowlisted same-origin reading surfaces, preserving filters and scroll position when another app receives focus. The overview remains available as a dashboard application. Small screens show one active app at a time.
 
-The system architecture view documents this application’s actual content pipeline. The status bar identifies static content and the package version rather than simulating infrastructure telemetry. Sidebar and theme preferences persist locally.
+The architecture app documents the actual content pipeline. The menu bar shows the package version and local Panama time. Window layout and theme preferences persist locally. The terminal accepts a fixed list of portfolio commands, never system commands or arbitrary code. Its history stays in memory.
 
 ### Honest configuration defaults
 
@@ -46,7 +46,7 @@ Availability is disabled by default. Contact links and downloads appear only whe
 
 ## Implementation
 
-CSS custom properties define both color themes, graphite sidebar surfaces, spacing, typography and motion. Local Latin subsets of Geist avoid runtime font requests. Project covers are lightweight visual compositions rather than unverified application screenshots. The shared shell remains mounted during route changes; an isolated template supplies a short translation-only transition that respects reduced motion.
+CSS custom properties define both color themes, graphite window surfaces, spacing, typography and motion. Local Latin subsets of Geist avoid runtime font requests. Project covers are lightweight visual compositions rather than unverified application screenshots. The shared shell remains mounted during route changes; an isolated template supplies a short translation-only transition that respects reduced motion.
 
 Semantic landmarks, a skip link, visible focus states and native modal dialog behavior support accessibility. A print stylesheet turns the résumé into a browser-exportable document. Vitest covers data and utility behavior; Playwright exercises visitor journeys and automated accessibility checks.
 

@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { WorkspaceShell } from "@/components/layout/workspace-shell";
+import { DesktopShell } from "@/components/desktop/desktop-shell";
+import { DesktopWelcome } from "@/components/desktop/welcome";
+import { desktopApps } from "@/config/desktop";
+import { technologyGroups } from "@/data/profile";
 import {
   getSiteUrl,
   profile,
   getContactLinks,
   navigation,
-  navigationGroups,
   workspace,
 } from "@/config/site";
 import { getCommands } from "@/lib/commands";
@@ -14,6 +16,7 @@ import { projects } from "@/data/projects";
 import { experiments } from "@/data/lab";
 import "@/styles/globals.css";
 import "@/styles/workspace.css";
+import "@/styles/desktop.css";
 
 const GeistSans = localFont({
   src: "../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
@@ -66,7 +69,7 @@ export const viewport: Viewport = {
   ],
 };
 
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');var r=t==='light'?'light':t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):'dark';document.documentElement.dataset.theme=r;document.documentElement.style.colorScheme=r;document.documentElement.dataset.sidebar=localStorage.getItem('sidebar-state')==='collapsed'?'collapsed':'expanded'}catch(e){}})()`;
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');var r=t==='light'?'light':t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):'dark';document.documentElement.dataset.theme=r;document.documentElement.style.colorScheme=r}catch(e){}})()`;
 
 export default function RootLayout({
   children,
@@ -97,23 +100,32 @@ export default function RootLayout({
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
-        <WorkspaceShell
-          groups={navigationGroups}
+        <DesktopShell
+          apps={desktopApps}
+          welcome={<DesktopWelcome />}
+          profile={{
+            name: profile.name,
+            role: profile.role,
+            location: profile.location,
+            summary: profile.summary,
+            experience: profile.experienceSummary,
+            skills: technologyGroups
+              .filter((group) => group.name !== "Currently exploring")
+              .flatMap((group) => [...group.items]),
+            contact: getContactLinks(),
+          }}
           commands={getCommands()}
           labels={Object.fromEntries([
+            ["/", "Welcome"],
             ...navigation.map((item) => [item.href, item.label]),
             ...projects.map((item) => [`/projects/${item.slug}`, item.name]),
             ...experiments.map((item) => [`/lab/${item.slug}`, item.name]),
           ])}
           version={workspace.version}
-          location={profile.location}
           timezone={profile.timezone}
-          github={
-            getContactLinks().find((link) => link.label === "GitHub")?.href
-          }
         >
           {children}
-        </WorkspaceShell>
+        </DesktopShell>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

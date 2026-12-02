@@ -67,8 +67,8 @@ describe("metadata and indexability", () => {
       description: "Project description",
       url: "https://portfolio.example.org/projects/amirra",
     });
-    expect(sitemap()).toHaveLength(17);
-    expect(new Set(sitemap().map((entry) => entry.url)).size).toBe(17);
+    expect(sitemap()).toHaveLength(20);
+    expect(new Set(sitemap().map((entry) => entry.url)).size).toBe(20);
     expect(robots().sitemap).toBe("https://portfolio.example.org/sitemap.xml");
   });
 });

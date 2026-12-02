@@ -9,8 +9,8 @@
 - Identity/links: `src/config/site.ts`. Experience/education: `src/data/profile.ts`. Listings: `src/data`. Writing: `src/content`.
 - Register MDX in server-only `src/lib/mdx.ts`. MDX is trusted code, never untrusted uploads.
 - Semantic tokens belong in `globals.css`; maintain both themes, reduced motion and print styles.
-- The current direction is Personal OS — Engineering Workspace. Preserve the persistent application shell and modular overview; do not restore a traditional navbar/hero/footer hierarchy.
-- Shell/module styles live in `workspace.css`. Keep the shell outside route transitions. Navigation groups and route labels must come from central metadata.
+- The current direction is Personal OS — Engineering Workspace. Preserve the interactive desktop, independent windows, dock, launcher, guided terminal and modular overview app; do not restore a traditional navbar/hero/footer hierarchy.
+- Desktop styles live in `desktop.css`; content module styles live in `workspace.css`. Keep the shell outside route transitions. Navigation groups and route labels must come from central metadata.
 - Version information must come from the package manifest. The clock uses America/Panama with a stable server snapshot. Never invent service health, build times or activity.
 - Avoid artificial architectural layers, databases, authentication and external services.
 
@@ -32,7 +32,7 @@
 - Run `pnpm check` after meaningful changes and `pnpm test:e2e` for route/UI/content changes.
 - Update content-contract tests when adding entries; keep registry/files in sync.
 - Verify keyboard navigation, mobile navigation, filters, themes and dialog focus.
-- Verify persisted sidebar state, compact-rail tooltips, dynamic breadcrumbs and the mobile navigation dialog. Preserve Tab/Shift+Tab wrapping, Escape and focus return, including sidebar-to-palette transfer.
+- Verify saved window geometry, focus and stacking, move/resize/snap, minimize/restore/close, state retention inside apps, safe terminal commands and mobile app switching. Preserve dialog Tab/Shift+Tab wrapping, Escape and focus return.
 - Check 360/390/768/1024/1440/1920px and inspect desktop/mobile screenshots.
 - Preserve semantics, contrast, focus, skip link and reduced motion. Automated scans complement manual review.
 - Maintain SEO and working links; configure a real public URL before launch.

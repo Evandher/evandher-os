@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = getSiteUrl();
   if (!base) return [];
   return [
+    "/",
     ...navigation.map((item) => item.href),
     ...projects.map((item) => `/projects/${item.slug}`),
     ...experiments.map((item) => `/lab/${item.slug}`),

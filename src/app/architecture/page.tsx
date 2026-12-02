@@ -60,7 +60,7 @@ export default function ArchitecturePage() {
               label: "Interface",
               title: "Personal OS shell",
               description:
-                "Persistent navigation, modular views and focused client interactions.",
+                "Independent application windows, a dock and a guided terminal.",
             },
           ].map(({ Icon, label, title, description }) => (
             <article key={label}>
@@ -104,12 +104,12 @@ export default function ArchitecturePage() {
           </div>
           <div className="module-prose">
             <p>
-              Client Components power the sidebar, command palette, theme,
-              project filters, local clock and résumé printing.
+              Client Components power windows, the terminal, command palette,
+              theme, project filters, local clock and résumé printing.
             </p>
             <ul>
               <li>The shell persists across client-side navigation.</li>
-              <li>Theme and sidebar preference are stored locally.</li>
+              <li>Theme, window positions and open apps are stored locally.</li>
               <li>
                 Native dialogs manage modal focus. Reduced motion is respected.
               </li>

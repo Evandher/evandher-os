@@ -30,3 +30,7 @@ Edit professional history/education in `src/data/profile.ts`. Add dates only whe
 ## Release review
 
 MDX is trusted executable repository content, not an upload format. Review it as code. Keep semantic headings and valid links. Verify contact channels, site URL, confidentiality, print output and metadata. Record actual checks. Publication requires authorization.
+
+## Desktop application registration
+
+Application metadata lives in `src/config/desktop.ts`, with shared navigation in `site.ts`. A new content application also needs an explicit entry in `src/app/apps/[...path]/page.tsx`. Project and notebook detail readers derive from listing metadata automatically. Readers remain noindex; public routes remain shareable. Keep iframe destinations and persisted routes allowlisted. Terminal commands must remain predefined portfolio actions.

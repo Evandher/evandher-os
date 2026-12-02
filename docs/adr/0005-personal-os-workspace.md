@@ -1,6 +1,6 @@
 # ADR 0005 — Persistent Personal OS engineering workspace
 
-Status: Accepted. Supersedes the presentation-led shell and mobile disclosure portions of ADR 0002, and the illustration-only animation placement in ADR 0004.
+Status: Superseded by [ADR 0006](0006-interactive-desktop.md). Supersedes the presentation-led shell and mobile disclosure portions of ADR 0002, and the illustration-only animation placement in ADR 0004.
 
 ## Context
 

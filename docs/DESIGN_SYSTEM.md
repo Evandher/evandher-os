@@ -1,61 +1,31 @@
-# Design system — Personal OS
+# Design system — interactive desktop
 
-The current direction is **Personal OS — Engineering Workspace**. It replaces the earlier Hybrid Professional visual direction. The experience is a browser-based personal engineering environment, with familiar routes inside persistent application chrome.
+## Direction
 
-## Application shell
+Evandher OS is a usable personal desktop in the browser. A quiet graphite canvas, original typographic wallpaper, restrained app colors and fine window chrome keep the engineering work central. This supersedes the sidebar dashboard shell; the modular dashboard remains an Overview application.
 
-Desktop has a 242px graphite sidebar, 64px top bar, modular workspace and 30px status bar. The sidebar collapses to a 76px rail and remembers the preference locally. Tablets use that compact rail; mobile screens at 720px and below use a native navigation dialog. The top bar holds dynamic breadcrumbs, a command trigger and real Panama time. Navigation is grouped into Workspace, Engineering and Connect.
+## Desktop composition
 
-The status bar identifies static content, location and the actual package version. It never implies live infrastructure monitoring. No build time, uptime or operational health is fabricated. GitHub appears only when configured.
+A 46px menu bar holds identity, applications, current app, real Panama time, Settings and commands. Six desktop shortcuts expose the core content. The Welcome app introduces the engineer with real links to Projects and About. Independent windows cascade above the wallpaper; a dock indicates running, active and minimized applications. Additional running apps join the dock.
 
-## Semantic tokens
+Windows have a title, keyboard move handle, layout menu, minimize/maximize/close controls and a southeast resize handle. Double-clicking the titlebar toggles maximization. Snap left/right and restore are available through the layout menu. Content readers include route context, reload and a direct public link.
 
-`globals.css` owns the shared content/component foundation. `workspace.css` adds shell, module and responsive composition rules. Both use semantic tokens rather than per-page color copies.
+The launcher searches app names/descriptions. Terminal provides help, profile, content commands, history recall and clear. Settings exposes theme, show desktop and reset layout. Every control changes actual state; no operational health or fabricated telemetry is displayed.
 
-| Token          | Dark value | Role                               |
-| -------------- | ---------- | ---------------------------------- |
-| `--background` | `#0C0D10`  | Workspace canvas                   |
-| `--sidebar`    | `#101216`  | Persistent navigation              |
-| `--surface`    | `#15171C`  | Content modules                    |
-| `--elevated`   | `#20232A`  | Active/raised controls             |
-| `--border`     | `#292D35`  | Fine separators                    |
-| `--text`       | `#E8EAF0`  | Primary copy                       |
-| `--muted`      | `#9CA3AF`  | Supporting copy                    |
-| `--accent`     | `#8B9DBF`  | Selection, emphasis and focus      |
-| `--success`    | `#73C99B`  | Explicitly configured availability |
+## Tokens and typography
 
-Light mode overrides semantic tokens. Warm bakery and muted green finance covers remain conceptual project identities rather than status indicators. Radius is generally 9px for workspace modules and 5–6px for controls. Module gaps are 18–22px. Workspace gutters scale from 42px on wide displays to 16px on phones. Existing long-form typography and print tokens remain available.
+`globals.css` owns semantic colors and shared primitives. `workspace.css` styles content modules. `desktop.css` defines wallpaper, window chrome, dock, local applications and responsive behavior. Dark and light themes share semantic tokens: background, surface, elevated, border, text, muted, accent and success. Project colors communicate identity rather than unverified release status.
 
-## Typography
+Locally bundled Geist Sans and Mono distinguish prose from technical metadata. Content remains professional English. Small labels supplement accessible control names. Conceptual project covers remain clearly distinguished from screenshots.
 
-Locally bundled Latin variable subsets of Geist Sans and Geist Mono preserve the existing font identity. Prose and supporting module copy remain distinct from small monospaced technical metadata. Fluid headlines are contained within the identity module, not a full-width landing-page hero. UI density should remain readable; small metadata cannot carry the sole meaning of a control.
+## Responsive and input behavior
 
-## Overview composition
+At 700px and above, windows move and resize within the available desktop stage. Below 700px, only the active app fills that stage; dock switching and minimize/close remain available. Drag, resize, layout and maximize controls are hidden on phones. The dock scrolls when many apps are open. Content readers use their own responsive document width.
 
-The 12-column dashboard intentionally gives modules different visual weight:
+Keyboard move/resize handles use arrow keys in 16px steps. Ctrl/Cmd+K works inside app documents as well as the desktop. Native dialogs trap Tab/Shift+Tab and close on Escape. Focus, accessible names, skip navigation, semantic headings, theme pressed states and visible focus are required.
 
-- Identity spans eight columns alongside a four-column system profile on desktop.
-- Six capabilities sit beside a smaller quick-actions module.
-- Project applications use one prominent visual identity and three compact application records.
-- Technology launchers and the documented professional record form a separate row.
-- Lab notebooks use dashed separators and a quieter surface to distinguish exploration.
+## Persistence and motion
 
-Only real project/notebook counts are shown, derived from content arrays. Professional records use supplied experience, education, study status and this portfolio project, with no invented chronology. Knowledge groups distinguish professional context, broader knowledge and current learning. There are no arbitrary proficiency percentages or fictional activity charts.
+Window geometry, open apps, layout modes and minimized state persist locally. Filters, scroll and terminal history survive switching/minimization within the current session but are not saved across reload. Reset clears the desktop layout. Theme synchronizes across open readers. Route transitions respect reduced motion; window gestures track the pointer directly.
 
-## Responsive behavior
-
-- Wide desktop: expanded or user-collapsed navigation and a roomy modular grid.
-- Compact desktop/tablet: 76px icon rail, keyboard/mouse tooltips and adapted module spans.
-- Mobile: modal navigation, stacked modules, visible commands and a compact clock/status bar.
-
-Shell breakpoint: 720px. Compact desktop breakpoint: 1100px. Dashboard refinements apply at 900px, 1250px and 1700px. Shared content styles retain their existing responsive rules. QA covers 360, 390, 768, 1024, 1440 and 1920px.
-
-## Controls and accessibility
-
-Sidebar links expose accessible names and active state in every layout. Rail tooltips appear on focus/hover and dismiss with Escape. Modal navigation and commands trap Tab/Shift+Tab, make the background inert and return focus when closed. Searching from the mobile sidebar closes it before opening the single palette. Native selects retain explicit labels and real reset behavior.
-
-Theme controls expose pressed states. Sidebar and theme preferences apply before paint and synchronize across tabs. The local clock begins with a deterministic server placeholder, uses America/Panama and does not announce every tick to screen readers. Skip navigation, semantic headings and visible focus remain required.
-
-## Motion and print
-
-The shell persists during route changes. The route template adds a short translation-only Motion transition with asynchronously loaded features; content stays visible and text contrast remains constant. Reduced motion disables the transform. The résumé print view removes sidebar, top bar and status bar, preserves its A4 layout and retains browser PDF export.
+Résumé printing takes place inside its document and removes interface controls. QA target widths are 360, 390, 768, 1024, 1440 and 1920px.

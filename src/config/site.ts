@@ -32,7 +32,7 @@ export const navigationGroups = [
   {
     label: "WORKSPACE",
     items: [
-      { label: "Overview", href: "/", icon: "overview" },
+      { label: "Overview", href: "/overview", icon: "overview" },
       { label: "About Me", href: "/about", icon: "about" },
       { label: "Experience", href: "/experience", icon: "experience" },
       { label: "Projects", href: "/projects", icon: "projects" },
@@ -55,6 +55,8 @@ export const navigationGroups = [
     items: [
       { label: "Contact", href: "/contact", icon: "contact" },
       { label: "Résumé", href: "/resume", icon: "resume" },
+      { label: "Terminal", href: "/terminal", icon: "terminal" },
+      { label: "Settings", href: "/settings", icon: "settings" },
     ],
   },
 ] as const;

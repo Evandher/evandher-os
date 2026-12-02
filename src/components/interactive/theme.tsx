@@ -86,3 +86,8 @@ export function ThemePicker() {
     </fieldset>
   );
 }
+
+export function ThemeObserver() {
+  useSyncExternalStore(subscribe, snapshot, () => "dark" as const);
+  return null;
+}

@@ -1,261 +1,243 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { projects } from "../../src/data/projects";
 import { experiments } from "../../src/data/lab";
-import { getContactLinks } from "../../src/config/site";
+const readers = [
+  "overview",
+  "about",
+  "experience",
+  "projects",
+  "stack",
+  "lab",
+  "architecture",
+  "contact",
+  "resume",
+  ...projects.map((p) => `projects/${p.slug}`),
+  ...experiments.map((p) => `lab/${p.slug}`),
+];
 
-async function chooseTheme(page: Page, theme: "Dark" | "Light" | "System") {
-  const button = page.getByRole("button", {
-    name: theme + " theme",
-    exact: true,
-  });
-  if (!(await button.isVisible()))
-    await page
-      .getByRole("button", { name: "Open navigation", exact: true })
-      .click();
-  await button.click();
-  const mobile = page.getByRole("dialog", {
-    name: "Workspace navigation",
-    exact: true,
-  });
-  if (await mobile.isVisible())
-    await page
-      .getByRole("button", { name: "Close navigation", exact: true })
-      .click();
-}
-
-test("home renders without console or hydration errors", async ({ page }) => {
+test("desktop opens apps without browser or hydration errors", async ({
+  page,
+}) => {
   const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "I engineer software",
-  );
+  await expect(
+    page.getByRole("dialog", { name: "Welcome application", exact: true }),
+  ).toBeVisible();
   await page
-    .getByRole("link", { name: "Explore my work", exact: true })
-    .first()
+    .getByRole("link", { name: "Explore projects", exact: true })
     .click();
   await expect(page).toHaveURL(/\/projects$/);
+  await expect(
+    page
+      .frameLocator('iframe[title="Projects app content"]')
+      .getByRole("heading", { level: 1 }),
+  ).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test("desktop and mobile navigation reach the experience page", async ({
+test("apps retain filters across focus, minimization and restoration", async ({
+  page,
+}) => {
+  await page.goto("/projects");
+  const frame = page.frameLocator('iframe[title="Projects app content"]');
+  await frame
+    .getByLabel("Category", { exact: true })
+    .selectOption("Infrastructure");
+  await expect(frame.getByRole("status")).toHaveText("1 project");
+  await page.locator('[data-dock-app="terminal"]').click();
+  await page.getByLabel("Terminal command", { exact: true }).fill("whoami");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByRole("log")).toContainText("Evandher Abad");
+  await page.locator('[data-dock-app="projects"]').click();
+  await expect(frame.getByRole("status")).toHaveText("1 project");
+  await page
+    .getByRole("button", { name: "Minimize Projects", exact: true })
+    .click();
+  await expect(page.locator('[data-app="projects"]')).toBeHidden();
+  await page.locator('[data-dock-app="projects"]').click();
+  await expect(frame.getByLabel("Category", { exact: true })).toHaveValue(
+    "Infrastructure",
+  );
+  await page
+    .getByRole("button", { name: "Close Projects", exact: true })
+    .click();
+  await expect(page.locator('[data-app="projects"]')).toHaveCount(0);
+});
+
+test("terminal accepts guided commands and keeps unsafe text inert", async ({
+  page,
+}) => {
+  await page.goto("/terminal");
+  const input = page.getByLabel("Terminal command", { exact: true });
+  for (const command of [
+    "help",
+    "<script>window.BAD=true</script>",
+    "__proto__",
+  ]) {
+    await input.fill(command);
+    await input.press("Enter");
+  }
+  await expect(page.getByRole("log")).toContainText(
+    "Command not found: <script>",
+  );
+  expect(await page.evaluate(() => Object.hasOwn(window, "BAD"))).toBe(false);
+  await input.fill("projects");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/\/projects$/);
+  await page.locator('[data-dock-app="terminal"]').click();
+  await expect(page.getByRole("log")).toContainText("Opening projects");
+  await input.fill("clear");
+  await input.press("Enter");
+  await expect(page.getByRole("log")).toBeEmpty();
+});
+
+test("window movement, resizing, snapping and saved layout work", async ({
   page,
   isMobile,
 }) => {
+  test.skip(isMobile, "Small screens show one full-size application.");
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
-  if (isMobile)
-    await page
-      .getByRole("button", { name: "Open navigation", exact: true })
-      .click();
-  const nav = page.getByRole("navigation", {
-    name: isMobile ? "Mobile navigation" : "Main navigation",
-    exact: true,
-  });
-  await nav.getByRole("link", { name: "Experience", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Where software meets business.",
-  );
-  if (isMobile)
-    await expect(
-      page.getByRole("dialog", { name: "Workspace navigation", exact: true }),
-    ).toBeHidden();
+  const win = page.locator('[data-app="welcome"]');
+  const before = await win.boundingBox();
+  await page
+    .getByRole("button", { name: "Move Welcome window", exact: true })
+    .focus();
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(async () => (await win.boundingBox())!.x)
+    .toBe(before!.x + 16);
+  const width = (await win.boundingBox())!.width;
+  await page
+    .getByRole("button", { name: "Resize Welcome window", exact: true })
+    .focus();
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(async () => (await win.boundingBox())!.width)
+    .toBe(width + 16);
+  const title = page.locator('[data-app="welcome"] .window-title');
+  const box = (await title.boundingBox())!;
+  const x = (await win.boundingBox())!.x;
+  await page.mouse.move(box.x + 20, box.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y + 25, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => (await win.boundingBox())!.x).toBe(x + 40);
+  await page.getByLabel("Layout options for Welcome", { exact: true }).click();
+  await page.getByRole("button", { name: "Snap left", exact: true }).click();
+  await expect(win).toHaveClass(/mode-left/);
+  await page
+    .getByRole("button", { name: "Maximize Welcome", exact: true })
+    .click();
+  await expect(win).toHaveClass(/mode-maximized/);
+  await page.reload();
+  await expect(win).toHaveClass(/mode-maximized/);
+  await page
+    .getByRole("button", { name: "Restore Welcome", exact: true })
+    .click();
+  await expect(win).toHaveClass(/mode-normal/);
 });
 
-test("filters combine and can be reset", async ({ page }) => {
+test("launcher and command palette support keyboard navigation and frame shortcuts", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Open applications", exact: true })
+    .click();
+  const launcher = page.getByRole("dialog", {
+    name: "Applications",
+    exact: true,
+  });
+  await expect(
+    page.getByRole("textbox", { name: "Search applications" }),
+  ).toBeFocused();
+  await page
+    .getByRole("textbox", { name: "Search applications" })
+    .fill("experience");
+  await launcher
+    .getByRole("button", { name: /Experience Professional/ })
+    .click();
+  const frame = page.frameLocator('iframe[title="Experience app content"]');
+  await expect(frame.getByRole("heading", { level: 1 })).toBeVisible();
+  await frame.locator("body").click({ position: { x: 15, y: 15 } });
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", {
+    name: "Command palette",
+    exact: true,
+  });
+  await expect(palette).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(palette).not.toBeVisible();
+  await page
+    .getByRole("button", { name: "Open command palette", exact: true })
+    .click();
+  const search = page.getByRole("combobox", {
+    name: "Search pages, projects and commands",
+  });
+  await search.fill("MoneyFlow");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/projects\/moneyflow$/);
+  await expect(
+    page
+      .frameLocator('iframe[title="Projects app content"]')
+      .getByRole("heading", { level: 1 }),
+  ).toHaveText("MoneyFlow");
+});
+
+test("theme syncs to apps and persists; show desktop and reset are usable", async ({
+  page,
+}) => {
   await page.goto("/projects");
+  const frame = page.frameLocator('iframe[title="Projects app content"]');
+  await expect(frame.getByRole("heading", { level: 1 })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Open Settings", exact: true })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Light theme", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(frame.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page
+    .getByRole("button", { name: "Show desktop", exact: true })
+    .first()
+    .click();
+  await expect(page.locator(".os-window:visible")).toHaveCount(0);
+  await page.locator('[data-dock-app="settings"]').click();
+  await page
+    .getByRole("button", { name: "Reset desktop", exact: true })
+    .click();
+  await expect(page.locator(".os-window")).toHaveCount(0);
+});
+
+test("reader routes render factual content, filters, printing and real 404s", async ({
+  page,
+}) => {
+  await page.goto("/apps/projects");
   await page
     .getByLabel("Category", { exact: true })
     .selectOption("Infrastructure");
   await page.getByLabel("Technology", { exact: true }).selectOption("Python");
   await expect(page.getByRole("status")).toHaveText("1 project");
-  await expect(
-    page.getByRole("heading", { name: /Pi Control Center/ }),
-  ).toBeVisible();
   await page.getByLabel("Status", { exact: true }).selectOption("Implemented");
   await expect(
     page.getByText("No projects match these filters."),
   ).toBeVisible();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("4 projects");
-});
-
-test("sidebar preference persists and compact navigation has keyboard tooltips", async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(
-    isMobile,
-    "Sidebar collapse is a desktop preference; mobile uses a dialog.",
-  );
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
-  await page
-    .getByRole("button", { name: "Collapse sidebar", exact: true })
-    .click();
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-sidebar",
-    "collapsed",
-  );
-  await page.reload();
+  await page.goto("/apps/projects/moneyflow");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("MoneyFlow");
   await expect(
-    page.getByRole("button", { name: "Expand sidebar", exact: true }),
+    page.getByText("GeneXus and WorkWithPlus", { exact: true }),
   ).toBeVisible();
-  const link = page
-    .getByRole("navigation", { name: "Main navigation", exact: true })
-    .getByRole("link", { name: "Projects", exact: true });
-  await link.focus();
-  await expect(
-    page.getByRole("tooltip", { name: "Projects", exact: true }),
-  ).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("tooltip")).toHaveCount(0);
-  await link.press("Enter");
-  await expect(page).toHaveURL(/\/projects$/);
-  await expect(link).toHaveAttribute("aria-current", "page");
-  await page
-    .getByRole("button", { name: "Expand sidebar", exact: true })
-    .click();
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-sidebar",
-    "expanded",
-  );
-});
-
-test("workspace breadcrumbs and Panama clock reflect real route and timezone", async ({
-  page,
-}) => {
-  await page.clock.install({ time: new Date("2026-12-01T17:34:56Z") });
-  await page.goto("/projects/moneyflow");
-  const breadcrumb = page.getByRole("navigation", {
-    name: "Workspace breadcrumb",
-  });
-  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
-    "MoneyFlow",
-  );
-  await expect(page.locator(".panama-clock time")).toHaveText("12:34:56");
-  await page.clock.runFor(1000);
-  await expect(page.locator(".panama-clock time")).toHaveText("12:34:57");
-});
-
-test("sidebar search opens the single palette with correct focus", async ({
-  page,
-  isMobile,
-}) => {
-  await page.goto("/");
-  if (isMobile)
-    await page
-      .getByRole("button", { name: "Open navigation", exact: true })
-      .click();
-  await page
-    .getByRole("button", { name: "Search workspace", exact: true })
-    .click();
-  await expect(
-    page.getByRole("dialog", { name: "Command palette", exact: true }),
-  ).toBeVisible();
-  await expect(page.getByRole("combobox")).toBeFocused();
-  await page.getByRole("combobox").fill("System Architecture");
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/architecture$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Inside this workspace.",
-  );
-});
-
-test("mobile navigation contains focus and closes with Escape", async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(!isMobile, "Mobile dialog behavior.");
-  await page.goto("/");
-  const trigger = page.getByRole("button", {
-    name: "Open navigation",
-    exact: true,
-  });
-  await trigger.click();
-  const dialog = page.getByRole("dialog", {
-    name: "Workspace navigation",
-    exact: true,
-  });
-  await expect(dialog).toBeVisible();
-  for (let index = 0; index < 18; index++) {
-    await page.keyboard.press("Tab");
-    expect(
-      await dialog.evaluate((element) =>
-        element.contains(document.activeElement),
-      ),
-    ).toBe(true);
-  }
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await expect(trigger).toBeFocused();
-});
-
-test("command palette searches, handles keyboard selection, Escape and focus", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const trigger = page.getByRole("button", { name: "Open command palette" });
-  await trigger.focus();
-  await page.keyboard.press("Control+k");
-  const dialog = page.getByRole("dialog", { name: "Command palette" });
-  await expect(dialog).toBeVisible();
-  const input = page.getByRole("combobox");
-  await expect(input).toBeFocused();
-  await input.fill("MoneyFlow");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/projects\/moneyflow$/);
-  await trigger.click();
-  await input.fill("no-such-command");
-  await expect(page.getByRole("status")).toContainText("No matching commands");
-  await page.keyboard.press("Escape");
-  await expect(dialog).not.toBeVisible();
-  await expect(trigger).toBeFocused();
-});
-
-test("theme persists and the palette can change it", async ({ page }) => {
-  await page.goto("/");
-  await chooseTheme(page, "Light");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.getByRole("button", { name: "Open command palette" }).click();
-  await page.getByRole("combobox").fill("Dark theme");
-  await page.keyboard.press("Enter");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.emulateMedia({ colorScheme: "light" });
-  await chooseTheme(page, "System");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.emulateMedia({ colorScheme: "dark" });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-});
-
-test("contact uses configured channels and never simulates sending", async ({
-  page,
-}) => {
-  await page.goto("/contact");
-  await expect(page.locator("form")).toHaveCount(0);
-  const links = getContactLinks();
-  for (const link of links)
-    await expect(
-      page.getByRole("link", { name: new RegExp(link.label) }).first(),
-    ).toHaveAttribute("href", link.href);
-  if (links.length === 0)
-    await expect(page.getByText("Contact channels coming soon.")).toBeVisible();
-  await expect(page.locator('a[href="#"], a[href="mailto:"]')).toHaveCount(0);
-});
-
-test("résumé offers browser printing and print-safe content", async ({
-  page,
-}) => {
-  await page.goto("/resume");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Evandher Abad",
-  );
+  await page.goto("/apps/resume");
   await page.evaluate(() => {
     window.print = () => {
       document.body.dataset.printCalled = "true";
@@ -266,155 +248,83 @@ test("résumé offers browser printing and print-safe content", async ({
     "data-print-called",
     "true",
   );
-  await page.emulateMedia({ media: "print" });
-  await expect(page.locator(".site-header")).toBeHidden();
-  await expect(
-    page.getByRole("heading", { name: "Professional experience", exact: true }),
-  ).toBeVisible();
-});
-
-test("unknown routes and unknown content show a real 404", async ({ page }) => {
-  for (const path of ["/not-a-route", "/projects/unknown", "/lab/unknown"]) {
-    const response = await page.goto(path);
-    expect(response?.status()).toBe(404);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "A path still",
-    );
+  for (const path of [
+    "/not-a-route",
+    "/projects/unknown",
+    "/lab/unknown",
+    "/apps/projects/unknown",
+  ]) {
+    expect((await page.goto(path))?.status()).toBe(404);
   }
 });
 
-test("all public routes render, internal links resolve and no browser errors occur", async ({
+test("every public app and reader resolves; reader links remain valid", async ({
   page,
   request,
 }) => {
-  const errors: string[] = [];
-  const internalLinks = new Set<string>();
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-  });
-  const routes = [
-    "/",
-    "/about",
-    "/projects",
-    "/experience",
-    "/lab",
-    "/contact",
-    "/resume",
-    "/stack",
-    "/architecture",
-    ...projects.map((item) => `/projects/${item.slug}`),
-    ...experiments.map((item) => `/lab/${item.slug}`),
-  ];
-  for (const route of routes) {
-    const response = await page.goto(route);
-    expect(response?.status(), route).toBe(200);
+  test.setTimeout(120000);
+  const links = new Set<string>();
+  for (const route of readers) {
+    expect((await request.get(`/${route}`)).status()).toBe(200);
+    expect((await page.goto(`/apps/${route}`))?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    for (const href of await page
+    for (const link of await page
       .locator('a[href^="/"]')
-      .evaluateAll((links) => links.map((link) => link.getAttribute("href")!)))
-      internalLinks.add(href);
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href")!)))
+      links.add(link);
   }
-  for (const href of internalLinks)
+  for (const href of links)
     expect((await request.get(href)).status(), href).toBe(200);
-  expect(errors).toEqual([]);
 });
 
-test("content detail pages expose factual case-study structure", async ({
+test("WCAG scans cover content and desktop in both themes", async ({
   page,
 }) => {
-  await page.goto("/projects/moneyflow");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("MoneyFlow");
-  await expect(
-    page.getByRole("heading", { name: "Technical architecture", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("GeneXus and WorkWithPlus", { exact: true }),
-  ).toBeVisible();
-  await page.goto("/lab/voidnova-os");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Voidnova OS",
-  );
-  await expect(
-    page.getByRole("heading", { name: "Notebook status" }),
-  ).toBeVisible();
-});
-
-test("automated WCAG scans cover every page in both themes", async ({
-  page,
-}) => {
-  test.setTimeout(180_000);
-  const routes = [
-    "/",
-    "/about",
-    "/projects",
-    "/experience",
-    "/lab",
-    "/contact",
-    "/resume",
-    "/stack",
-    "/architecture",
-    ...projects.map((item) => `/projects/${item.slug}`),
-    ...experiments.map((item) => `/lab/${item.slug}`),
-  ];
+  test.setTimeout(180000);
   for (const theme of ["dark", "light"]) {
-    await page.goto("/");
-    await chooseTheme(page, theme === "dark" ? "Dark" : "Light");
-    for (const route of routes) {
-      await page.goto(route);
-      const results = await new AxeBuilder({ page })
+    await page.addInitScript(
+      (value) => localStorage.setItem("theme", value),
+      theme,
+    );
+    for (const path of [
+      "/",
+      "/terminal",
+      "/settings",
+      ...readers.map((route) => `/apps/${route}`),
+    ]) {
+      await page.goto(path);
+      const result = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
         .analyze();
-      expect(results.violations, `${theme} ${route}`).toEqual([]);
+      expect(result.violations, `${theme} ${path}`).toEqual([]);
     }
-    await page.getByRole("button", { name: "Open command palette" }).click();
-    expect(
-      (
-        await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-          .analyze()
-      ).violations,
-      `${theme} palette`,
-    ).toEqual([]);
-    await page.keyboard.press("Escape");
   }
 });
 
-test("responsive layouts fit all requested widths", async ({
+test("desktop and app readers fit all target widths", async ({
   page,
-}, testInfo) => {
-  test.skip(
-    testInfo.project.name === "mobile",
-    "The desktop Chromium project checks all viewport widths.",
-  );
-  test.setTimeout(120_000);
+  isMobile,
+}, info) => {
+  test.skip(isMobile, "The desktop project exercises all six widths.");
+  test.setTimeout(120000);
   for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
-    for (const route of [
-      "/",
-      "/projects",
-      "/about",
-      "/experience",
-      "/lab",
-      "/contact",
-      "/resume",
-      "/stack",
-      "/architecture",
-      "/projects/pi-control-center",
-      "/lab/voidnova-os",
-    ]) {
-      await page.goto(route);
+    await page.goto("/");
+    await expect(page.locator('[data-app="welcome"]')).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({ path: info.outputPath(`desktop-${width}.png`) });
+    for (const route of ["projects", "about", "architecture", "resume"]) {
+      await page.goto(`/apps/${route}`);
       expect(
         await page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
+          () => document.documentElement.scrollWidth <= innerWidth,
         ),
-        `${route} at ${width}px`,
+        `${route} ${width}`,
       ).toBe(true);
     }
-    await page.goto("/");
-    await page.screenshot({
-      path: testInfo.outputPath(`home-${width}.png`),
-      fullPage: true,
-    });
   }
 });

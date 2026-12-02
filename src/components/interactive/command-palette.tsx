@@ -6,7 +6,13 @@ import type { CommandItem } from "@/types/navigation";
 import { containDialogFocus } from "@/lib/dialog-focus";
 import { applyTheme, type Theme } from "./theme";
 
-export function CommandPalette({ commands }: { commands: CommandItem[] }) {
+export function CommandPalette({
+  commands,
+  onNavigate,
+}: {
+  commands: CommandItem[];
+  onNavigate?: (path: string) => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
@@ -54,8 +60,10 @@ export function CommandPalette({ commands }: { commands: CommandItem[] }) {
   function execute(href: string) {
     dialog.current?.close();
     if (href.startsWith("theme:")) applyTheme(href.slice(6) as Theme);
-    else if (href.startsWith("/")) router.push(href);
-    else window.location.assign(href);
+    else if (href.startsWith("/")) {
+      if (onNavigate) onNavigate(href);
+      else router.push(href);
+    } else window.location.assign(href);
   }
   return (
     <>

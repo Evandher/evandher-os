@@ -1,16 +1,16 @@
 # Evandher OS
 
-A Personal OS — Engineering Workspace for Evandher Abad, Software Engineer based in Panama. A persistent application shell frames modular dashboards, project applications and engineering notebooks, with factual content and a deliberately small runtime.
+A Personal OS — Engineering Workspace for Evandher Abad, Software Engineer based in Panama. An interactive desktop opens independent applications for projects, experience and engineering notebooks.
 
 ## Features
 
 - Overview dashboard, about, projects, experience, technology stack, system architecture, lab, contact and print-ready résumé.
-- Persistent collapsible sidebar grouped into Workspace, Engineering and Connect; compact tablet rail and native mobile dialog.
-- Dynamic breadcrumbs, a live Panama clock, keyboard tooltips, version information from `package.json` and a factual static-content status bar.
+- Desktop icons, searchable application launcher and dock; move, resize, snap, maximize, minimize, restore and close windows.
+- Live Panama clock, package version, guided terminal and desktop Settings.
 - Four MDX project case studies and four experiment notebooks.
 - Combined category, technology and status filters.
 - Ctrl+K / Cmd+K command palette with keyboard navigation and focus management.
-- Dark, light and system themes plus sidebar preferences, persisted before first paint.
+- Dark, light and system themes; saved window positions, open apps and minimized state.
 - Responsive layouts, reduced motion, semantic landmarks and visible focus.
 - Per-page metadata, generated social image, favicon, sitemap support and JSON-LD.
 - Vitest, Playwright, axe accessibility checks and GitHub Actions.
@@ -54,7 +54,7 @@ src/
   app/                 Routes, metadata, errors, SEO resources
   components/
     interactive/       Browser interactions
-    layout/            Persistent Personal OS application shell
+    desktop/           Window manager, dock, launcher, terminal and app bridge
     projects/          Cards and conceptual covers
     sections/          Overview dashboard, shared sections and engineering map
     ui.tsx             Small UI primitives
@@ -68,7 +68,7 @@ docs/                  Architecture, design, content, roadmap, QA and ADRs
 .github/workflows/     CI quality checks
 ```
 
-Server Components are the default. Known project/lab routes are prerendered. A client shell accepts server-rendered content as children and preserves interface state between views; MDX stays on the server. There is no database or remote CMS. See [architecture](docs/ARCHITECTURE.md) and the [redesign implementation plan](docs/IMPLEMENTATION_PLAN.md).
+Server Components are the default. Known project/lab routes are prerendered. A client desktop receives server-rendered content; MDX stays on the server. Allowlisted `/apps/*` readers preserve each application’s local state across focus and minimization. These readers are noindex and excluded from the sitemap. Public routes remain shareable. There is no database or remote CMS. See [architecture](docs/ARCHITECTURE.md) and the [redesign implementation plan](docs/IMPLEMENTATION_PLAN.md).
 
 ## Configuration and content
 
@@ -86,7 +86,7 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-E2E starts a production server on port 3000. Stop development servers on that port first. Tests cover all public routes, internal links, browser errors, 404s, filters, palette, theme persistence, contact and printing. axe scans every route in both themes. Responsive checks cover 360/390/768/1024/1440/1920px and save screenshots in ignored `test-results/`.
+E2E starts a production server on port 3000. Stop development servers on that port first. Tests cover all public routes, internal links, browser errors, 404s, filters, palette, theme persistence, contact and printing. axe scans all content readers and the Welcome, Terminal and Settings desktops in both themes. Window lifecycle, geometry, persistence, safe commands and frame theme synchronization are tested. Responsive checks cover 360/390/768/1024/1440/1920px and save screenshots in ignored `test-results/`.
 
 Automated scans do not establish full WCAG compliance. See actual results and limits in [QA report](docs/QA_REPORT.md). Lighthouse targets are 95+, not claimed scores.
 

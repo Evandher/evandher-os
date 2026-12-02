@@ -6,6 +6,7 @@ import type { CommandItem } from "@/types/navigation";
 
 export function getCommands(): CommandItem[] {
   return [
+    { label: "Welcome", href: "/", group: "Navigate" },
     ...navigation.map((item) => ({ ...item, group: "Navigate" })),
     ...projects.map((item) => ({
       label: item.name,
