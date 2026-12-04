@@ -20,6 +20,7 @@ export const desktopApps: DesktopApp[] = [
           about: "Background, education and approach.",
           experience: "Professional experience and responsibilities.",
           projects: "Explore my personal software projects.",
+          services: "Web development, APIs, automation and infrastructure.",
           stack: "Languages, platforms and engineering tools.",
           lab: "Experiments and things I am learning.",
           architecture: "How this personal OS is built.",

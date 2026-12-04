@@ -256,6 +256,7 @@ export function DesktopEnvironment({
       [
         "welcome",
         "projects",
+        "services",
         "about",
         "lab",
         "experience",
@@ -361,7 +362,9 @@ export function DesktopEnvironment({
         </nav>
         <div className="desktop-personal-mark">
           <span>EVANDHER ABAD</span>
-          <p>Software Engineer · Panama</p>
+          <p>
+            {profile.role} · {profile.location}
+          </p>
           <small>Open an app to explore my world.</small>
         </div>
         <div className="os-stage" ref={stage}>

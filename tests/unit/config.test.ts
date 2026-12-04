@@ -6,7 +6,9 @@ import robots from "@/app/robots";
 afterEach(() => vi.unstubAllEnvs());
 describe("safe public configuration", () => {
   it("omits empty contact details and disables availability by default", () => {
-    expect(getContactLinks()).toEqual([]);
+    expect(getContactLinks({ email: "", github: "", linkedin: "" })).toEqual(
+      [],
+    );
     expect(profile.availability.enabled).toBe(false);
   });
   it("builds only valid configured contact channels", () => {
@@ -67,8 +69,8 @@ describe("metadata and indexability", () => {
       description: "Project description",
       url: "https://portfolio.example.org/projects/amirra",
     });
-    expect(sitemap()).toHaveLength(20);
-    expect(new Set(sitemap().map((entry) => entry.url)).size).toBe(20);
+    expect(sitemap()).toHaveLength(21);
+    expect(new Set(sitemap().map((entry) => entry.url)).size).toBe(21);
     expect(robots().sitemap).toBe("https://portfolio.example.org/sitemap.xml");
   });
 });

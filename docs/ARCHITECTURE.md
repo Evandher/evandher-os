@@ -2,7 +2,7 @@
 
 ## Desktop and rendering
 
-Next.js App Router prerenders 20 public pages and 17 application readers. Server Components own profile content, MDX, metadata and validated listings. The root DesktopShell chooses the desktop or the minimal ApplicationDocument by route. The desktop stays outside the route transition template.
+Next.js App Router prerenders 21 public pages and 18 application readers. Server Components own profile content, MDX, metadata and validated listings. The root DesktopShell chooses the desktop or the minimal ApplicationDocument by route. The desktop stays outside the route transition template.
 
 DesktopEnvironment manages one instance per application. A reducer holds window geometry, mode, minimized state and stacking order. Windows render in stable registry order; z-index reflects focus without moving iframe DOM nodes. Pointer capture handles dragging/resizing, with arrow-key handles as alternatives. Geometry is clamped to the available stage. Screens below 700px show only the active full-stage application.
 

@@ -11,6 +11,7 @@ import {
   Settings2,
   LayoutDashboard,
   Orbit,
+  Wrench,
 } from "lucide-react";
 const icons = {
   welcome: Orbit,
@@ -18,6 +19,7 @@ const icons = {
   about: UserRound,
   experience: BriefcaseBusiness,
   projects: AppWindow,
+  services: Wrench,
   stack: Layers3,
   lab: FlaskConical,
   architecture: Network,

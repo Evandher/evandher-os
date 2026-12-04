@@ -10,11 +10,11 @@ export const workspace = {
 export const profile = {
   name: "Evandher Abad",
   firstName: "Evandher",
-  role: "Software Engineer",
+  role: "Full Stack Software Engineer",
   location: "Panama",
   timezone: "America/Panama",
   description:
-    "Software engineer based in Panama, building reliable applications, enterprise systems and digital experiences.",
+    "Full Stack Software Engineer based in Panama, building reliable web applications, enterprise systems and digital experiences.",
   summary:
     "Software engineer focused on designing, developing and maintaining reliable software solutions, enterprise applications, business process automation and cloud infrastructure.",
   experienceSummary:
@@ -24,7 +24,7 @@ export const profile = {
   currentLearning: "AWS & Cloud Architecture",
   availability: { enabled: false, label: "Open to opportunities" },
   // Add only verified channels. Empty values are deliberately not rendered.
-  contact: { email: "", github: "", linkedin: "" },
+  contact: { email: "evandher24@gmail.com", github: "", linkedin: "" },
   resumePdf: "",
 } as const;
 
@@ -36,6 +36,7 @@ export const navigationGroups = [
       { label: "About Me", href: "/about", icon: "about" },
       { label: "Experience", href: "/experience", icon: "experience" },
       { label: "Projects", href: "/projects", icon: "projects" },
+      { label: "Services", href: "/services", icon: "services" },
     ],
   },
   {

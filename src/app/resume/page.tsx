@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui";
 import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata(
   "Résumé",
-  "Evandher Abad — Software Engineer. Professional experience, education, technical knowledge and selected projects.",
+  `${profile.name} — ${profile.role}. Professional experience, education, technical knowledge and selected projects.`,
   "/resume",
 );
 export default function Resume() {

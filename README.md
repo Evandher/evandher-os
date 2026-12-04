@@ -4,7 +4,7 @@ A Personal OS — Engineering Workspace for Evandher Abad, Software Engineer bas
 
 ## Features
 
-- Overview dashboard, about, projects, experience, technology stack, system architecture, lab, contact and print-ready résumé.
+- Overview dashboard, about, projects, services, experience, technology stack, system architecture, lab, contact and print-ready résumé.
 - Desktop icons, searchable application launcher and dock; move, resize, snap, maximize, minimize, restore and close windows.
 - Live Panama clock, package version, guided terminal and desktop Settings.
 - Four MDX project case studies and four experiment notebooks.
@@ -72,7 +72,7 @@ Server Components are the default. Known project/lab routes are prerendered. A c
 
 ## Configuration and content
 
-Edit `src/config/site.ts` for verified email, GitHub, LinkedIn, availability and an optional real résumé PDF path. Empty channels are omitted. Contact uses a truthful empty state, with no simulated form. Printing works without a PDF download.
+Edit `src/config/site.ts` for verified email, GitHub, LinkedIn, availability and an optional real résumé PDF path. Empty channels are omitted. The verified email receives service quote requests through a prefilled mailto link. Missing channels remain omitted, with no simulated form. Printing works without a PDF download.
 
 Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS production origin before publishing. Without it, canonical URLs and sitemap entries are omitted rather than invented. Next.js may resolve social images against localhost during local builds; configure the real URL for production.
 

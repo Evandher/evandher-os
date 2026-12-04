@@ -4,6 +4,7 @@ import Overview from "@/app/overview/page";
 import About from "@/app/about/page";
 import Experience from "@/app/experience/page";
 import Projects from "@/app/projects/page";
+import Services from "@/app/services/page";
 import Stack from "@/app/stack/page";
 import Lab from "@/app/lab/page";
 import Architecture from "@/app/architecture/page";
@@ -19,6 +20,7 @@ const pages = {
   about: About,
   experience: Experience,
   projects: Projects,
+  services: Services,
   stack: Stack,
   lab: Lab,
   architecture: Architecture,

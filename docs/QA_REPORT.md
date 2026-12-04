@@ -1,5 +1,17 @@
 # Quality assurance — interactive desktop
 
+## Services addition — December 3, 2026
+
+Added `/services` and its noindex application reader, with eight icon cards, existing design tokens/components and a Request a quote mailto action addressed to the owner-confirmed email. Registered Services in the launcher, dock, command palette, Welcome links and sitemap. Profile positioning now uses Full Stack Software Engineer.
+
+`pnpm check` passed: formatting, zero-warning lint, strict types, 20 unit tests and a production build with 45 static outputs (21 public pages and 18 readers plus generated resources). The expected unconfigured public-origin metadata warning remains.
+
+`pnpm test:e2e`: 20 passed, two intentional mobile skips, zero failures. The new flow verifies Services opening from Welcome, eight offers, profile positioning, mailto recipient/subject/body and dock restoration. Existing journeys remain green. Axe includes Services in dark/light content scans for desktop and mobile. Responsive sweeps include Services at 360/390/768/1024/1440/1920px; desktop and phone screenshots were visually inspected. No email was sent; the CTA opens the visitor's configured email application.
+
+React review: the page remains a Server Component, reuses existing UI and semantic tokens, uses stable card keys and decorative accessible icons, adds no effects/dependencies and does not ship service content through a new client boundary. No pricing, backend service or publication was added.
+
+## Previous desktop baseline
+
 Validation: December 1, 2026 (America/Panama), Windows, Node 22.14.0, pnpm 10.20.0, Next.js 16.4.6, Playwright 1.65.1. Checks used a local production build.
 
 ## Formatting, lint and types

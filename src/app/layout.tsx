@@ -44,14 +44,14 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
   title: {
-    default: "Evandher OS · Software Engineer",
+    default: `Evandher OS · ${profile.role}`,
     template: "%s · Evandher OS",
   },
   description: profile.description,
   applicationName: "Evandher OS",
   authors: [{ name: profile.name }],
   openGraph: {
-    title: "Evandher OS · Software Engineer",
+    title: `Evandher OS · ${profile.role}`,
     description: profile.description,
     type: "website",
     locale: "en_US",

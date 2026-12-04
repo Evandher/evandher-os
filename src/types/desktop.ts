@@ -4,6 +4,7 @@ export type AppId =
   | "about"
   | "experience"
   | "projects"
+  | "services"
   | "stack"
   | "lab"
   | "architecture"

@@ -31,6 +31,9 @@ export function DesktopWelcome() {
         <Link className="button button-secondary" href="/about">
           About the engineer
         </Link>
+        <Link className="button button-secondary" href="/services">
+          Services
+        </Link>
       </div>
       <div className="os-welcome-note">
         <Code2 size={15} aria-hidden="true" />

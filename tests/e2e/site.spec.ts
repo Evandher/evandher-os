@@ -7,6 +7,7 @@ const readers = [
   "about",
   "experience",
   "projects",
+  "services",
   "stack",
   "lab",
   "architecture",
@@ -15,6 +16,42 @@ const readers = [
   ...projects.map((p) => `projects/${p.slug}`),
   ...experiments.map((p) => `lab/${p.slug}`),
 ];
+
+test("services opens as a desktop app with eight offers and a quote email", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Services", exact: true }).click();
+  await expect(page).toHaveURL(/\/services$/);
+  const app = page.locator('[data-app="services"]');
+  await expect(app).toBeVisible();
+  const reader = page.frameLocator('iframe[title="Services app content"]');
+  await expect(
+    reader
+      .getByRole("region", { name: "Software engineering services" })
+      .getByRole("article"),
+  ).toHaveCount(8);
+  await expect(
+    reader.getByText("As a Full Stack Software Engineer", { exact: false }),
+  ).toBeVisible();
+  const quote = reader.getByRole("link", {
+    name: "Request a quote",
+    exact: true,
+  });
+  await expect(quote).toBeVisible();
+  const href = await quote.getAttribute("href");
+  expect(href).toBeTruthy();
+  const email = new URL(href!);
+  expect(email.protocol).toBe("mailto:");
+  expect(email.pathname).toBe("evandher24@gmail.com");
+  expect(email.searchParams.get("subject")).toBe("Project quote request");
+  expect(email.searchParams.get("body")).toContain("Service needed:");
+  await page
+    .getByRole("button", { name: "Minimize Services", exact: true })
+    .click();
+  await page.locator('[data-dock-app="services"]').click();
+  await expect(app).toBeVisible();
+});
 
 test("desktop opens apps without browser or hydration errors", async ({
   page,
@@ -317,7 +354,13 @@ test("desktop and app readers fit all target widths", async ({
       ),
     ).toBe(true);
     await page.screenshot({ path: info.outputPath(`desktop-${width}.png`) });
-    for (const route of ["projects", "about", "architecture", "resume"]) {
+    for (const route of [
+      "projects",
+      "services",
+      "about",
+      "architecture",
+      "resume",
+    ]) {
       await page.goto(`/apps/${route}`);
       expect(
         await page.evaluate(
@@ -325,6 +368,11 @@ test("desktop and app readers fit all target widths", async ({
         ),
         `${route} ${width}`,
       ).toBe(true);
+      if (route === "services")
+        await page.screenshot({
+          path: info.outputPath(`services-${width}.png`),
+          fullPage: true,
+        });
     }
   }
 });
