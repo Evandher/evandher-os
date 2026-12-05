@@ -1,3 +1,4 @@
+import { Localized } from "@/components/interactive/language";
 import {
   PanelsTopLeft,
   Building2,
@@ -74,49 +75,53 @@ export default function ServicesPage() {
     ? `${email.href}?subject=${encodeURIComponent("Project quote request")}&body=${encodeURIComponent("Hi Evandher,\n\nI would like a quote for a project.\n\nService needed:\nProject overview:\nExpected timeline:\n\nThank you.")}`
     : "/contact";
   return (
-    <>
-      <PageHeading
-        eyebrow="SERVICES / FULL STACK ENGINEERING"
-        title="Let’s build what your business needs."
-      >
-        As a {profile.role}, I help turn ideas and business challenges into
-        practical software — from a focused landing page to a complete web
-        application.
-      </PageHeading>
-      <section
-        className="services-grid"
-        aria-label="Software engineering services"
-      >
-        {services.map(({ title, Icon, description }) => (
-          <article className="workspace-module service-card" key={title}>
-            <span className="service-icon">
-              <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
+    <Localized>
+      <>
+        <PageHeading
+          eyebrow="SERVICES / FULL STACK ENGINEERING"
+          title="Let’s build what your business needs."
+        >
+          As a {profile.role}, I help turn ideas and business challenges into
+          practical software — from a focused landing page to a complete web
+          application.
+        </PageHeading>
+        <section
+          className="services-grid"
+          aria-label="Software engineering services"
+        >
+          {services.map(({ title, Icon, description }) => (
+            <article className="workspace-module service-card" key={title}>
+              <span className="service-icon">
+                <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
+              </span>
+              <h2>{title}</h2>
+              <p>{description}</p>
+            </article>
+          ))}
+        </section>
+        <section
+          className="workspace-module services-quote"
+          aria-labelledby="quote-title"
+        >
+          <div>
+            <p className="eyebrow">HAVE A PROJECT IN MIND?</p>
+            <h2 id="quote-title">Start with a conversation.</h2>
+            <p>
+              Tell me what you want to build, the challenge you need to solve
+              and your expected timeline.
+            </p>
+          </div>
+          <div className="services-quote-action">
+            <a className="button button-primary" href={quoteHref}>
+              <MessageSquare size={16} aria-hidden="true" />
+              Request a quote
+            </a>
+            <span>
+              {email ? "Opens your email app" : "View contact options"}
             </span>
-            <h2>{title}</h2>
-            <p>{description}</p>
-          </article>
-        ))}
-      </section>
-      <section
-        className="workspace-module services-quote"
-        aria-labelledby="quote-title"
-      >
-        <div>
-          <p className="eyebrow">HAVE A PROJECT IN MIND?</p>
-          <h2 id="quote-title">Start with a conversation.</h2>
-          <p>
-            Tell me what you want to build, the challenge you need to solve and
-            your expected timeline.
-          </p>
-        </div>
-        <div className="services-quote-action">
-          <a className="button button-primary" href={quoteHref}>
-            <MessageSquare size={16} aria-hidden="true" />
-            Request a quote
-          </a>
-          <span>{email ? "Opens your email app" : "View contact options"}</span>
-        </div>
-      </section>
-    </>
+          </div>
+        </section>
+      </>
+    </Localized>
   );
 }

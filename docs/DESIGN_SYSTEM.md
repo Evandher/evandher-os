@@ -29,3 +29,7 @@ Keyboard move/resize handles use arrow keys in 16px steps. Ctrl/Cmd+K works insi
 Window geometry, open apps, layout modes and minimized state persist locally. Filters, scroll and terminal history survive switching/minimization within the current session but are not saved across reload. Reset clears the desktop layout. Theme synchronizes across open readers. Route transitions respect reduced motion; window gestures track the pointer directly.
 
 Résumé printing takes place inside its document and removes interface controls. QA target widths are 360, 390, 768, 1024, 1440 and 1920px.
+
+## Language controls
+
+The menu bar and Settings expose ES / EN with language names and pressed states. Translation uses the existing tokens and typography; longer Spanish text wraps within the same window layouts. Language changes preserve open windows, filters and current routes. Technical names and user input remain unchanged. Review both themes and phone layouts when editing either language.

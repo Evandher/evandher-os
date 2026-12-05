@@ -1,4 +1,5 @@
 "use client";
+import { LanguageProvider, Localized } from "@/components/interactive/language";
 export default function GlobalError({
   reset,
 }: {
@@ -15,16 +16,20 @@ export default function GlobalError({
           fontFamily: "system-ui",
         }}
       >
-        <main>
-          <h1>A small interruption.</h1>
-          <p>The workspace couldn’t load. Please try again.</p>
-          <button
-            onClick={reset}
-            style={{ padding: "1rem", cursor: "pointer" }}
-          >
-            Try again
-          </button>
-        </main>
+        <LanguageProvider>
+          <Localized>
+            <main>
+              <h1>A small interruption.</h1>
+              <p>The workspace couldn’t load. Please try again.</p>
+              <button
+                onClick={reset}
+                style={{ padding: "1rem", cursor: "pointer" }}
+              >
+                Try again
+              </button>
+            </main>
+          </Localized>
+        </LanguageProvider>
       </body>
     </html>
   );

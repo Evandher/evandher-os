@@ -34,3 +34,7 @@ MDX is trusted executable repository content, not an upload format. Review it as
 ## Desktop application registration
 
 Application metadata lives in `src/config/desktop.ts`, with shared navigation in `site.ts`. A new content application also needs an explicit entry in `src/app/apps/[...path]/page.tsx`. Project and notebook detail readers derive from listing metadata automatically. Readers remain noindex; public routes remain shareable. Keep iframe destinations and persisted routes allowlisted. Terminal commands must remain predefined portfolio actions.
+
+## English and Spanish
+
+Keep the English source and add Spanish presentation copy to `src/locales/es.json`. Preserve names, technologies, facts and pending-evidence qualifications. Use `Localized` around new component output, including client-rendered content, and avoid translating IDs, route paths, filter values or user input. Test both languages; verify accents, accessible labels, emails, document language and layout. Brand/product names and actual code remain unchanged.

@@ -1,4 +1,6 @@
 "use client";
+import { Localized } from "@/components/interactive/language";
+
 import { useEffect, type ReactNode } from "react";
 import { ThemeObserver } from "@/components/interactive/theme";
 export function ApplicationDocument({
@@ -65,15 +67,17 @@ export function ApplicationDocument({
     };
   }, [paths]);
   return (
-    <>
-      <ThemeObserver />
-      <main
-        id="main-content"
-        className="main-container workspace-main app-document"
-        tabIndex={-1}
-      >
-        {children}
-      </main>
-    </>
+    <Localized>
+      <>
+        <ThemeObserver />
+        <main
+          id="main-content"
+          className="main-container workspace-main app-document"
+          tabIndex={-1}
+        >
+          {children}
+        </main>
+      </>
+    </Localized>
   );
 }

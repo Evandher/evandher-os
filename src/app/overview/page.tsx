@@ -1,3 +1,4 @@
+import { Localized } from "@/components/interactive/language";
 import { OverviewDashboard } from "@/components/sections/overview-dashboard";
 import { profile } from "@/config/site";
 import { pageMetadata } from "@/lib/metadata";
@@ -7,5 +8,9 @@ export const metadata = pageMetadata(
   "/overview",
 );
 export default function Overview() {
-  return <OverviewDashboard />;
+  return (
+    <Localized>
+      <OverviewDashboard />
+    </Localized>
+  );
 }

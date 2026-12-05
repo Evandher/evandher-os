@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { DesktopShell } from "@/components/desktop/desktop-shell";
+import { LanguageProvider, Localized } from "@/components/interactive/language";
 import { DesktopWelcome } from "@/components/desktop/welcome";
 import { desktopApps } from "@/config/desktop";
 import { technologyGroups } from "@/data/profile";
@@ -69,7 +70,7 @@ export const viewport: Viewport = {
   ],
 };
 
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');var r=t==='light'?'light':t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):'dark';document.documentElement.dataset.theme=r;document.documentElement.style.colorScheme=r}catch(e){}})()`;
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');var r=t==='light'?'light':t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):'dark';document.documentElement.dataset.theme=r;document.documentElement.style.colorScheme=r;var l=localStorage.getItem('evandher-language');document.documentElement.lang=l==='es'||l!=='en'&&navigator.language.startsWith('es')?'es':'en'}catch(e){}})()`;
 
 export default function RootLayout({
   children,
@@ -97,35 +98,42 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <a className="skip-link" href="#main-content">
-          Skip to content
-        </a>
-        <DesktopShell
-          apps={desktopApps}
-          welcome={<DesktopWelcome />}
-          profile={{
-            name: profile.name,
-            role: profile.role,
-            location: profile.location,
-            summary: profile.summary,
-            experience: profile.experienceSummary,
-            skills: technologyGroups
-              .filter((group) => group.name !== "Currently exploring")
-              .flatMap((group) => [...group.items]),
-            contact: getContactLinks(),
-          }}
-          commands={getCommands()}
-          labels={Object.fromEntries([
-            ["/", "Welcome"],
-            ...navigation.map((item) => [item.href, item.label]),
-            ...projects.map((item) => [`/projects/${item.slug}`, item.name]),
-            ...experiments.map((item) => [`/lab/${item.slug}`, item.name]),
-          ])}
-          version={workspace.version}
-          timezone={profile.timezone}
-        >
-          {children}
-        </DesktopShell>
+        <LanguageProvider>
+          <Localized>
+            <a className="skip-link" href="#main-content">
+              Skip to content
+            </a>
+            <DesktopShell
+              apps={desktopApps}
+              welcome={<DesktopWelcome />}
+              profile={{
+                name: profile.name,
+                role: profile.role,
+                location: profile.location,
+                summary: profile.summary,
+                experience: profile.experienceSummary,
+                skills: technologyGroups
+                  .filter((group) => group.name !== "Currently exploring")
+                  .flatMap((group) => [...group.items]),
+                contact: getContactLinks(),
+              }}
+              commands={getCommands()}
+              labels={Object.fromEntries([
+                ["/", "Welcome"],
+                ...navigation.map((item) => [item.href, item.label]),
+                ...projects.map((item) => [
+                  `/projects/${item.slug}`,
+                  item.name,
+                ]),
+                ...experiments.map((item) => [`/lab/${item.slug}`, item.name]),
+              ])}
+              version={workspace.version}
+              timezone={profile.timezone}
+            >
+              {children}
+            </DesktopShell>
+          </Localized>
+        </LanguageProvider>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

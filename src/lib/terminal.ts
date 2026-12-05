@@ -3,6 +3,7 @@ const routes: Record<string, string> = {
   about: "/about",
   skills: "/stack",
   projects: "/projects",
+  services: "/services",
   experience: "/experience",
   contact: "/contact",
   lab: "/lab",
@@ -13,12 +14,33 @@ export function runTerminal(
   command: string,
   profile: TerminalProfile,
 ): { output: string; route?: string; clear?: boolean } {
-  const input = command.trim().toLowerCase();
+  const aliases: Record<string, string> = {
+    ayuda: "help",
+    acerca: "about",
+    habilidades: "skills",
+    tecnologias: "skills",
+    tecnologías: "skills",
+    proyectos: "projects",
+    servicios: "services",
+    experiencia: "experience",
+    contacto: "contact",
+    laboratorio: "lab",
+    currículo: "resume",
+    curriculo: "resume",
+    resumen: "overview",
+    quienSoy: "whoami",
+    quiensoy: "whoami",
+    limpiar: "clear",
+  };
+  const normalized = command.trim().toLowerCase();
+  const input = Object.hasOwn(aliases, normalized)
+    ? aliases[normalized]
+    : normalized;
   if (input === "clear") return { output: "", clear: true };
   if (input === "help")
     return {
       output:
-        "Available commands\n\nabout       Meet the engineer\nskills      Explore the technology stack\nprojects    Browse project applications\nexperience  Professional background\ncontact     Configured contact channels\nlab         Engineering notebooks\nresume      Open the printable résumé\noverview    Open the workspace overview\nwhoami      Show the profile\nclear       Clear this session\n\nCommands open portfolio apps. No system shell or arbitrary code is executed.",
+        "Available commands\n\nabout       Meet the engineer\nskills      Explore the technology stack\nprojects    Browse project applications\nservices    Explore engineering services\nexperience  Professional background\ncontact     Configured contact channels\nlab         Engineering notebooks\nresume      Open the printable résumé\noverview    Open the workspace overview\nwhoami      Show the profile\nclear       Clear this session\n\nCommands open portfolio apps. No system shell or arbitrary code is executed.",
     };
   if (input === "whoami")
     return {

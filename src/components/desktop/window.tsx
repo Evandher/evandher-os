@@ -1,4 +1,6 @@
 "use client";
+import { Localized } from "@/components/interactive/language";
+
 import {
   useRef,
   useEffect,
@@ -165,123 +167,125 @@ export function DesktopWindow({
     );
   }
   return (
-    <section
-      ref={element}
-      tabIndex={-1}
-      className={`os-window ${active ? "is-active" : ""} ${moving ? "is-moving" : ""} mode-${item.mode}`}
-      role="dialog"
-      aria-modal="false"
-      aria-label={`${app.label} application`}
-      data-app={app.id}
-      hidden={item.minimized || (size.width < 700 && !active)}
-      style={{
-        left: rect.x,
-        top: rect.y,
-        width: rect.width,
-        height: rect.height,
-        zIndex,
-      }}
-      onPointerDownCapture={onFocus}
-      onFocusCapture={onFocus}
-    >
-      <header
-        className="os-window-titlebar"
-        onPointerDown={(event) => start(event, "move")}
-        onPointerMove={move}
-        onPointerUp={end}
-        onPointerCancel={end}
-        onDoubleClick={(event) => {
-          if (
-            size.width >= 700 &&
-            !(
-              event.target instanceof Element &&
-              event.target.closest("button,details")
-            )
-          )
-            onMode(item.mode === "maximized" ? "normal" : "maximized");
+    <Localized>
+      <section
+        ref={element}
+        tabIndex={-1}
+        className={`os-window ${active ? "is-active" : ""} ${moving ? "is-moving" : ""} mode-${item.mode}`}
+        role="dialog"
+        aria-modal="false"
+        aria-label={`${app.label} application`}
+        data-app={app.id}
+        hidden={item.minimized || (size.width < 700 && !active)}
+        style={{
+          left: rect.x,
+          top: rect.y,
+          width: rect.width,
+          height: rect.height,
+          zIndex,
         }}
+        onPointerDownCapture={onFocus}
+        onFocusCapture={onFocus}
       >
-        <span className={`window-app-icon app-color-${app.id}`}>
-          <AppIcon icon={app.icon} size={16} />
-        </span>
-        <span className="window-title">{app.label}</span>
-        <button
-          className="window-move-handle"
-          aria-label={`Move ${app.label} window`}
-          title="Move with pointer or arrow keys"
-          onKeyDown={(event) => keyboard(event, "move")}
+        <header
+          className="os-window-titlebar"
+          onPointerDown={(event) => start(event, "move")}
+          onPointerMove={move}
+          onPointerUp={end}
+          onPointerCancel={end}
+          onDoubleClick={(event) => {
+            if (
+              size.width >= 700 &&
+              !(
+                event.target instanceof Element &&
+                event.target.closest("button,details")
+              )
+            )
+              onMode(item.mode === "maximized" ? "normal" : "maximized");
+          }}
         >
-          <Grip size={13} />
-        </button>
-        <span className="window-title-detail">EVANDHER OS</span>
-        <details className="window-layout-menu">
-          <summary
-            aria-label={`Layout options for ${app.label}`}
-            title="Window layout"
+          <span className={`window-app-icon app-color-${app.id}`}>
+            <AppIcon icon={app.icon} size={16} />
+          </span>
+          <span className="window-title">{app.label}</span>
+          <button
+            className="window-move-handle"
+            aria-label={`Move ${app.label} window`}
+            title="Move with pointer or arrow keys"
+            onKeyDown={(event) => keyboard(event, "move")}
           >
-            <Ellipsis size={17} />
-          </summary>
-          <div>
-            <button onClick={() => onMode("left")}>
-              <ArrowLeft size={14} />
-              Snap left
+            <Grip size={13} />
+          </button>
+          <span className="window-title-detail">EVANDHER OS</span>
+          <details className="window-layout-menu">
+            <summary
+              aria-label={`Layout options for ${app.label}`}
+              title="Window layout"
+            >
+              <Ellipsis size={17} />
+            </summary>
+            <div>
+              <button onClick={() => onMode("left")}>
+                <ArrowLeft size={14} />
+                Snap left
+              </button>
+              <button onClick={() => onMode("right")}>
+                <ArrowRight size={14} />
+                Snap right
+              </button>
+              <button onClick={() => onMode("normal")}>Restore size</button>
+              <a href={item.path} target="_blank" rel="noopener noreferrer">
+                <ExternalLink size={14} />
+                Open direct link
+              </a>
+            </div>
+          </details>
+          <div className="window-controls">
+            <button
+              aria-label={`Minimize ${app.label}`}
+              title="Minimize"
+              onClick={onMinimize}
+            >
+              <Minus size={15} />
             </button>
-            <button onClick={() => onMode("right")}>
-              <ArrowRight size={14} />
-              Snap right
+            <button
+              className="window-maximize"
+              aria-label={`${item.mode === "maximized" ? "Restore" : "Maximize"} ${app.label}`}
+              title={item.mode === "maximized" ? "Restore" : "Maximize"}
+              onClick={() =>
+                onMode(item.mode === "maximized" ? "normal" : "maximized")
+              }
+            >
+              {item.mode === "maximized" ? (
+                <Minimize2 size={14} />
+              ) : (
+                <Maximize2 size={14} />
+              )}
             </button>
-            <button onClick={() => onMode("normal")}>Restore size</button>
-            <a href={item.path} target="_blank" rel="noopener noreferrer">
-              <ExternalLink size={14} />
-              Open direct link
-            </a>
+            <button
+              className="window-close"
+              aria-label={`Close ${app.label}`}
+              title="Close"
+              onClick={onClose}
+            >
+              <X size={16} />
+            </button>
           </div>
-        </details>
-        <div className="window-controls">
-          <button
-            aria-label={`Minimize ${app.label}`}
-            title="Minimize"
-            onClick={onMinimize}
-          >
-            <Minus size={15} />
-          </button>
-          <button
-            className="window-maximize"
-            aria-label={`${item.mode === "maximized" ? "Restore" : "Maximize"} ${app.label}`}
-            title={item.mode === "maximized" ? "Restore" : "Maximize"}
-            onClick={() =>
-              onMode(item.mode === "maximized" ? "normal" : "maximized")
-            }
-          >
-            {item.mode === "maximized" ? (
-              <Minimize2 size={14} />
-            ) : (
-              <Maximize2 size={14} />
-            )}
-          </button>
-          <button
-            className="window-close"
-            aria-label={`Close ${app.label}`}
-            title="Close"
-            onClick={onClose}
-          >
-            <X size={16} />
-          </button>
-        </div>
-      </header>
-      <div className="os-window-body">{children}</div>
-      <button
-        className="window-resize-handle"
-        aria-label={`Resize ${app.label} window`}
-        title="Resize with pointer or arrow keys"
-        onPointerDown={(event) => start(event, "resize")}
-        onPointerMove={move}
-        onPointerUp={end}
-        onPointerCancel={end}
-        onKeyDown={(event) => keyboard(event, "resize")}
-      >
-        <span aria-hidden="true" />
-      </button>
-    </section>
+        </header>
+        <div className="os-window-body">{children}</div>
+        <button
+          className="window-resize-handle"
+          aria-label={`Resize ${app.label} window`}
+          title="Resize with pointer or arrow keys"
+          onPointerDown={(event) => start(event, "resize")}
+          onPointerMove={move}
+          onPointerUp={end}
+          onPointerCancel={end}
+          onKeyDown={(event) => keyboard(event, "resize")}
+        >
+          <span aria-hidden="true" />
+        </button>
+      </section>
+    </Localized>
   );
 }

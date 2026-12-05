@@ -1,5 +1,19 @@
 # Quality assurance — interactive desktop
 
+## Bilingual update — December 4, 2026
+
+Added English/Spanish presentation with 602 reviewed Spanish entries, ES / EN controls in the menu bar and Settings, browser-language default and persisted preference. App documents synchronize the language. Stable React keys, routes, filter values, callbacks and window state are preserved. Server Components and MDX remain server compiled; there is no external translation service.
+
+`pnpm check` passed: Prettier, zero-warning ESLint, strict types, 23 unit tests in four files and production build (45 static outputs). The local public-origin metadata warning remains expected; Vercel already has its production origin configured.
+
+Final `pnpm test:e2e`: 26 passed, two intentional mobile skips, zero failures, 54.9 seconds. New flows verify switching both ways, reload persistence, existing and newly opened frame synchronization, retained project filters and document identity, Spanish search/commands, translated quote recipient/subject/body, MDX and résumé qualifications. Existing English journeys still pass.
+
+Axe WCAG scans passed in both languages and themes on desktop/mobile. Spanish scans cover Welcome, Settings, Terminal and all 18 content readers. The existing six-width sweep passed. Representative Spanish desktop/mobile screenshots in both themes were inspected; translated pages had no horizontal document overflow. A rendered-copy audit found only intentionally retained technical/product names after translation. No manual screen-reader or Firefox/WebKit audit was performed.
+
+English is the static HTML/metadata baseline; the selected browser language applies at hydration. The same URLs serve both languages, with no additional locale URLs or duplicate sitemap entries. Names, code, user terminal input and language-neutral form values remain unchanged. Lighthouse was not rerun.
+
+This update is local and has not been committed, pushed or deployed. The existing Vercel Git integration will deploy it after it is pushed to main.
+
 ## Services addition — December 3, 2026
 
 Added `/services` and its noindex application reader, with eight icon cards, existing design tokens/components and a Request a quote mailto action addressed to the owner-confirmed email. Registered Services in the launcher, dock, command palette, Welcome links and sitemap. Profile positioning now uses Full Stack Software Engineer.

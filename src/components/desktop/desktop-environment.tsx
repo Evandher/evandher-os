@@ -1,4 +1,7 @@
 "use client";
+import { Localized } from "@/components/interactive/language";
+import { LanguagePicker, useLanguage } from "@/components/interactive/language";
+
 import {
   useCallback,
   useEffect,
@@ -53,6 +56,7 @@ export function DesktopEnvironment({
   profile,
 }: DesktopProps) {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const router = useRouter();
   const paths = useMemo(() => Object.keys(labels), [labels]);
   const initialPath = useRef(pathname);
@@ -266,7 +270,7 @@ export function DesktopEnvironment({
       ].includes(app.id) || state.windows.some((item) => item.id === app.id),
   );
   const visibleApps = apps.filter((app) =>
-    `${app.label} ${app.description}`
+    `${app.label} ${app.description} ${t(app.label)} ${t(app.description)}`
       .toLowerCase()
       .includes(search.toLowerCase()),
   );
@@ -277,270 +281,282 @@ export function DesktopEnvironment({
     !readyPaths[`${serverApp?.id ?? "not-found"}:${pathname}`] &&
     state.windows.some((item) => item.path === pathname && !item.minimized);
   return (
-    <div className="os-shell" onClickCapture={intercept}>
-      <ThemeObserver />
-      <header className="os-menubar">
-        <div className="os-menubar-left">
-          <button
-            className="os-system-button"
-            aria-label="Open Welcome"
-            onClick={() => openPath("/")}
-          >
-            <span>
+    <Localized>
+      <div className="os-shell" onClickCapture={intercept}>
+        <ThemeObserver />
+        <header className="os-menubar">
+          <div className="os-menubar-left">
+            <button
+              className="os-system-button"
+              aria-label="Open Welcome"
+              onClick={() => openPath("/")}
+            >
+              <span>
+                ea<span>_</span>
+              </span>
+              <strong>EVANDHER OS</strong>
+            </button>
+            <button
+              ref={launcherButton}
+              className="os-applications-button"
+              onClick={() => {
+                setSearch("");
+                launcher.current?.showModal();
+                launcherInput.current?.focus();
+              }}
+              aria-haspopup="dialog"
+            >
+              Applications
+            </button>
+            <span className="os-active-app">
+              {activeApp?.label ?? "Desktop"}
+            </span>
+          </div>
+          <div className="os-menubar-right">
+            <LanguagePicker />
+            <span className="os-personal-label">
+              Personal desktop <span>/</span> v{version}
+            </span>
+            <button
+              className="icon-button os-settings-trigger"
+              aria-label="Open Settings"
+              title="Settings"
+              onClick={() => openPath("/settings")}
+            >
+              <Settings2 size={16} />
+            </button>
+            <PanamaClock timezone={timezone} />
+            <CommandPalette commands={commands} onNavigate={openPath} />
+          </div>
+        </header>
+        <main id="main-content" className="os-desktop" tabIndex={-1}>
+          {!serverVisible && (
+            <h1 className="sr-only">
+              Evandher OS — personal engineering desktop
+            </h1>
+          )}
+          <div className="desktop-wallpaper" aria-hidden="true">
+            <div className="wallpaper-grid" />
+            <span className="wallpaper-monogram">
               ea<span>_</span>
             </span>
-            <strong>EVANDHER OS</strong>
-          </button>
+            <span className="wallpaper-caption">
+              SOFTWARE / SYSTEMS / CURIOSITY
+            </span>
+            <svg viewBox="0 0 600 600">
+              <g fill="none" stroke="currentColor">
+                <rect x="170" y="170" width="260" height="260" rx="56" />
+                <rect x="194" y="194" width="212" height="212" rx="38" />
+                <path d="M300 0v170m0 260v170M0 300h170m260 0h170M80 0v600M520 0v600M0 80h600M0 520h600" />
+                <circle cx="300" cy="300" r="65" />
+              </g>
+            </svg>
+          </div>
+          <nav className="desktop-icons" aria-label="Desktop applications">
+            {desktopApps.map((app) => (
+              <button
+                key={app.id}
+                data-desktop-app={app.id}
+                className="desktop-shortcut"
+                aria-label={`Open ${app.label}`}
+                onClick={() => openPath(app.href)}
+              >
+                <span className={`desktop-app-icon app-color-${app.id}`}>
+                  <AppIcon icon={app.icon} size={29} />
+                </span>
+                <span>{app.label}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="desktop-personal-mark">
+            <span>EVANDHER ABAD</span>
+            <p>
+              {profile.role} · {profile.location}
+            </p>
+            <small>Open an app to explore my world.</small>
+          </div>
+          <div className="os-stage" ref={stage}>
+            {allApps.map((app) => {
+              const item = state.windows.find((window) => window.id === app.id);
+              if (!item) return null;
+              return (
+                <DesktopWindow
+                  key={app.id}
+                  app={app}
+                  window={item}
+                  size={size}
+                  active={state.activeId === app.id}
+                  zIndex={
+                    10 +
+                    state.windows.findIndex((window) => window.id === app.id)
+                  }
+                  onFocus={() => {
+                    if (state.activeId !== app.id || item.minimized)
+                      focus(app.id);
+                  }}
+                  onClose={() => close(app.id)}
+                  onMinimize={() => minimize(app.id)}
+                  onMode={(mode) =>
+                    dispatch({ type: "mode", id: app.id, mode })
+                  }
+                  onRect={(rect) =>
+                    dispatch({ type: "rect", id: app.id, rect })
+                  }
+                >
+                  {app.id === "welcome" ? (
+                    welcome
+                  ) : app.id === "terminal" ? (
+                    <DesktopTerminal profile={profile} onNavigate={openPath} />
+                  ) : app.id === "settings" ? (
+                    <DesktopSettings
+                      version={version}
+                      onReset={resetDesktop}
+                      onShowDesktop={showDesktop}
+                    />
+                  ) : app.id === "not-found" ? (
+                    <div className="workspace-main os-not-found">
+                      {children}
+                    </div>
+                  ) : (
+                    <ApplicationFrame
+                      app={app}
+                      path={item.path}
+                      labels={labels}
+                      serverContent={
+                        item.path === pathname ? children : undefined
+                      }
+                      setFrame={(id, element) => {
+                        if (element) frames.current.set(id, element);
+                        else frames.current.delete(id);
+                      }}
+                      onReady={(path) =>
+                        setReadyPaths((values) =>
+                          values[`${app.id}:${path}`]
+                            ? values
+                            : { ...values, [`${app.id}:${path}`]: true },
+                        )
+                      }
+                    />
+                  )}
+                </DesktopWindow>
+              );
+            })}
+          </div>
+        </main>
+        <nav className="os-dock" aria-label="Application dock">
           <button
-            ref={launcherButton}
-            className="os-applications-button"
+            className="dock-launcher"
+            aria-label="Open applications"
+            title="Applications"
             onClick={() => {
               setSearch("");
               launcher.current?.showModal();
               launcherInput.current?.focus();
             }}
-            aria-haspopup="dialog"
           >
-            Applications
+            <Grid2X2 size={23} />
           </button>
-          <span className="os-active-app">{activeApp?.label ?? "Desktop"}</span>
-        </div>
-        <div className="os-menubar-right">
-          <span className="os-personal-label">
-            Personal desktop <span>/</span> v{version}
-          </span>
-          <button
-            className="icon-button os-settings-trigger"
-            aria-label="Open Settings"
-            title="Settings"
-            onClick={() => openPath("/settings")}
-          >
-            <Settings2 size={16} />
-          </button>
-          <PanamaClock timezone={timezone} />
-          <CommandPalette commands={commands} onNavigate={openPath} />
-        </div>
-      </header>
-      <main id="main-content" className="os-desktop" tabIndex={-1}>
-        {!serverVisible && (
-          <h1 className="sr-only">
-            Evandher OS — personal engineering desktop
-          </h1>
-        )}
-        <div className="desktop-wallpaper" aria-hidden="true">
-          <div className="wallpaper-grid" />
-          <span className="wallpaper-monogram">
-            ea<span>_</span>
-          </span>
-          <span className="wallpaper-caption">
-            SOFTWARE / SYSTEMS / CURIOSITY
-          </span>
-          <svg viewBox="0 0 600 600">
-            <g fill="none" stroke="currentColor">
-              <rect x="170" y="170" width="260" height="260" rx="56" />
-              <rect x="194" y="194" width="212" height="212" rx="38" />
-              <path d="M300 0v170m0 260v170M0 300h170m260 0h170M80 0v600M520 0v600M0 80h600M0 520h600" />
-              <circle cx="300" cy="300" r="65" />
-            </g>
-          </svg>
-        </div>
-        <nav className="desktop-icons" aria-label="Desktop applications">
-          {desktopApps.map((app) => (
-            <button
-              key={app.id}
-              data-desktop-app={app.id}
-              className="desktop-shortcut"
-              aria-label={`Open ${app.label}`}
-              onClick={() => openPath(app.href)}
-            >
-              <span className={`desktop-app-icon app-color-${app.id}`}>
-                <AppIcon icon={app.icon} size={29} />
-              </span>
-              <span>{app.label}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="desktop-personal-mark">
-          <span>EVANDHER ABAD</span>
-          <p>
-            {profile.role} · {profile.location}
-          </p>
-          <small>Open an app to explore my world.</small>
-        </div>
-        <div className="os-stage" ref={stage}>
-          {allApps.map((app) => {
+          <span className="dock-divider" />
+          {dockApps.map((app) => {
             const item = state.windows.find((window) => window.id === app.id);
-            if (!item) return null;
             return (
-              <DesktopWindow
+              <button
                 key={app.id}
-                app={app}
-                window={item}
-                size={size}
-                active={state.activeId === app.id}
-                zIndex={
-                  10 + state.windows.findIndex((window) => window.id === app.id)
-                }
-                onFocus={() => {
-                  if (state.activeId !== app.id || item.minimized)
-                    focus(app.id);
+                data-dock-app={app.id}
+                className={`dock-app app-color-${app.id} ${item && !item.minimized && state.activeId === app.id ? "dock-active" : ""}`}
+                aria-label={`${item?.minimized ? "Restore" : item ? "Switch to" : "Open"} ${app.label}`}
+                title={`${app.label}${item?.minimized ? " — minimized" : ""}`}
+                onClick={() => {
+                  if (item && !item.minimized && state.activeId === app.id)
+                    minimize(app.id);
+                  else if (item) focus(app.id);
+                  else openPath(app.href);
                 }}
-                onClose={() => close(app.id)}
-                onMinimize={() => minimize(app.id)}
-                onMode={(mode) => dispatch({ type: "mode", id: app.id, mode })}
-                onRect={(rect) => dispatch({ type: "rect", id: app.id, rect })}
               >
-                {app.id === "welcome" ? (
-                  welcome
-                ) : app.id === "terminal" ? (
-                  <DesktopTerminal profile={profile} onNavigate={openPath} />
-                ) : app.id === "settings" ? (
-                  <DesktopSettings
-                    version={version}
-                    onReset={resetDesktop}
-                    onShowDesktop={showDesktop}
-                  />
-                ) : app.id === "not-found" ? (
-                  <div className="workspace-main os-not-found">{children}</div>
-                ) : (
-                  <ApplicationFrame
-                    app={app}
-                    path={item.path}
-                    labels={labels}
-                    serverContent={
-                      item.path === pathname ? children : undefined
-                    }
-                    setFrame={(id, element) => {
-                      if (element) frames.current.set(id, element);
-                      else frames.current.delete(id);
-                    }}
-                    onReady={(path) =>
-                      setReadyPaths((values) =>
-                        values[`${app.id}:${path}`]
-                          ? values
-                          : { ...values, [`${app.id}:${path}`]: true },
-                      )
-                    }
+                <AppIcon icon={app.icon} size={24} />
+                <span className="dock-tooltip">{app.label}</span>
+                {item && (
+                  <span
+                    className={`dock-running ${item.minimized ? "is-minimized" : ""}`}
                   />
                 )}
-              </DesktopWindow>
+              </button>
             );
           })}
+          <span className="dock-divider" />
+          <button
+            className="dock-desktop"
+            aria-label="Show desktop"
+            title="Show desktop"
+            onClick={showDesktop}
+          >
+            <PanelBottom size={21} />
+          </button>
+        </nav>
+        <div className="os-desktop-hint">
+          <span>Personal engineering system</span>
+          <span>
+            Ctrl K <Keyboard size={12} aria-hidden="true" />
+          </span>
         </div>
-      </main>
-      <nav className="os-dock" aria-label="Application dock">
-        <button
-          className="dock-launcher"
-          aria-label="Open applications"
-          title="Applications"
-          onClick={() => {
-            setSearch("");
-            launcher.current?.showModal();
-            launcherInput.current?.focus();
+        <dialog
+          ref={launcher}
+          className="os-launcher"
+          aria-labelledby="launcher-title"
+          onKeyDown={containDialogFocus}
+          onClose={() => launcherButton.current?.focus()}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) launcher.current?.close();
           }}
         >
-          <Grid2X2 size={23} />
-        </button>
-        <span className="dock-divider" />
-        {dockApps.map((app) => {
-          const item = state.windows.find((window) => window.id === app.id);
-          return (
+          <header>
+            <div>
+              <Grid2X2 size={18} aria-hidden="true" />
+              <h2 id="launcher-title">Applications</h2>
+            </div>
             <button
-              key={app.id}
-              data-dock-app={app.id}
-              className={`dock-app app-color-${app.id} ${item && !item.minimized && state.activeId === app.id ? "dock-active" : ""}`}
-              aria-label={`${item?.minimized ? "Restore" : item ? "Switch to" : "Open"} ${app.label}`}
-              title={`${app.label}${item?.minimized ? " — minimized" : ""}`}
-              onClick={() => {
-                if (item && !item.minimized && state.activeId === app.id)
-                  minimize(app.id);
-                else if (item) focus(app.id);
-                else openPath(app.href);
-              }}
+              className="icon-button"
+              aria-label="Close applications"
+              onClick={() => launcher.current?.close()}
             >
-              <AppIcon icon={app.icon} size={24} />
-              <span className="dock-tooltip">{app.label}</span>
-              {item && (
-                <span
-                  className={`dock-running ${item.minimized ? "is-minimized" : ""}`}
-                />
-              )}
+              <X size={18} />
             </button>
-          );
-        })}
-        <span className="dock-divider" />
-        <button
-          className="dock-desktop"
-          aria-label="Show desktop"
-          title="Show desktop"
-          onClick={showDesktop}
-        >
-          <PanelBottom size={21} />
-        </button>
-      </nav>
-      <div className="os-desktop-hint">
-        <span>Personal engineering system</span>
-        <span>
-          Ctrl K <Keyboard size={12} aria-hidden="true" />
-        </span>
-      </div>
-      <dialog
-        ref={launcher}
-        className="os-launcher"
-        aria-labelledby="launcher-title"
-        onKeyDown={containDialogFocus}
-        onClose={() => launcherButton.current?.focus()}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) launcher.current?.close();
-        }}
-      >
-        <header>
-          <div>
-            <Grid2X2 size={18} aria-hidden="true" />
-            <h2 id="launcher-title">Applications</h2>
+          </header>
+          <div className="launcher-search">
+            <Search size={17} aria-hidden="true" />
+            <input
+              ref={launcherInput}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search applications"
+              placeholder="Find an application…"
+            />
           </div>
-          <button
-            className="icon-button"
-            aria-label="Close applications"
-            onClick={() => launcher.current?.close()}
-          >
-            <X size={18} />
-          </button>
-        </header>
-        <div className="launcher-search">
-          <Search size={17} aria-hidden="true" />
-          <input
-            ref={launcherInput}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            aria-label="Search applications"
-            placeholder="Find an application…"
-          />
-        </div>
-        <div className="launcher-apps">
-          {visibleApps.map((app) => (
-            <button key={app.id} onClick={() => openPath(app.href)}>
-              <span className={`launcher-app-icon app-color-${app.id}`}>
-                <AppIcon icon={app.icon} />
-              </span>
-              <span>
-                <strong>{app.label}</strong>
-                <small>{app.description}</small>
-              </span>
-              <ChevronRight size={14} aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-        {!visibleApps.length && (
-          <p className="launcher-empty" role="status">
-            No matching applications.
-          </p>
-        )}
-        <footer>
-          <span>{apps.length} applications</span>
-          <span>Evandher OS · v{version}</span>
-        </footer>
-      </dialog>
-    </div>
+          <div className="launcher-apps">
+            {visibleApps.map((app) => (
+              <button key={app.id} onClick={() => openPath(app.href)}>
+                <span className={`launcher-app-icon app-color-${app.id}`}>
+                  <AppIcon icon={app.icon} />
+                </span>
+                <span>
+                  <strong>{app.label}</strong>
+                  <small>{app.description}</small>
+                </span>
+                <ChevronRight size={14} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          {!visibleApps.length && (
+            <p className="launcher-empty" role="status">
+              No matching applications.
+            </p>
+          )}
+          <footer>
+            <span>{apps.length} applications</span>
+            <span>Evandher OS · v{version}</span>
+          </footer>
+        </dialog>
+      </div>
+    </Localized>
   );
 }

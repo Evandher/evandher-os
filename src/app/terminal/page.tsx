@@ -1,3 +1,4 @@
+import { Localized } from "@/components/interactive/language";
 import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata(
   "Terminal",
@@ -5,5 +6,9 @@ export const metadata = pageMetadata(
   "/terminal",
 );
 export default function Terminal() {
-  return <h1>Portfolio terminal</h1>;
+  return (
+    <Localized>
+      <h1>Portfolio terminal</h1>
+    </Localized>
+  );
 }

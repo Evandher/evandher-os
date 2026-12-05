@@ -1,3 +1,4 @@
+import { Localized } from "@/components/interactive/language";
 import { PageHeading } from "@/components/ui";
 import { Technologies } from "@/components/sections/shared";
 import { pageMetadata } from "@/lib/metadata";
@@ -8,15 +9,17 @@ export const metadata = pageMetadata(
 );
 export default function StackPage() {
   return (
-    <>
-      <PageHeading
-        eyebrow="ENGINEERING / TECHNOLOGY STACK"
-        title="The tools behind the thinking."
-      >
-        A connected ecosystem of languages, platforms and infrastructure. Tools
-        chosen for the problem, with learning kept visible.
-      </PageHeading>
-      <Technologies />
-    </>
+    <Localized>
+      <>
+        <PageHeading
+          eyebrow="ENGINEERING / TECHNOLOGY STACK"
+          title="The tools behind the thinking."
+        >
+          A connected ecosystem of languages, platforms and infrastructure.
+          Tools chosen for the problem, with learning kept visible.
+        </PageHeading>
+        <Technologies />
+      </>
+    </Localized>
   );
 }

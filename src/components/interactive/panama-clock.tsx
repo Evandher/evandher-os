@@ -1,4 +1,6 @@
 "use client";
+import { Localized } from "@/components/interactive/language";
+
 import { useSyncExternalStore } from "react";
 import { Clock3 } from "lucide-react";
 const subscribe = (callback: () => void) => {
@@ -17,16 +19,23 @@ export function PanamaClock({ timezone }: { timezone: string }) {
       }).format(seconds * 1000)
     : "--:--:--";
   return (
-    <div className="panama-clock" title="Local time in Panama (America/Panama)">
-      <Clock3 size={13} aria-hidden="true" />
-      <span>PTY</span>
-      <time
-        dateTime={seconds ? new Date(seconds * 1000).toISOString() : undefined}
-        aria-label={`Panama local time: ${value}`}
+    <Localized>
+      <div
+        className="panama-clock"
+        title="Local time in Panama (America/Panama)"
       >
-        {value}
-      </time>
-      <span className="clock-zone">UTC−5</span>
-    </div>
+        <Clock3 size={13} aria-hidden="true" />
+        <span>PTY</span>
+        <time
+          dateTime={
+            seconds ? new Date(seconds * 1000).toISOString() : undefined
+          }
+          aria-label={`Panama local time: ${value}`}
+        >
+          {value}
+        </time>
+        <span className="clock-zone">UTC−5</span>
+      </div>
+    </Localized>
   );
 }

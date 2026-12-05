@@ -89,6 +89,9 @@ describe("window lifecycle", () => {
 describe("guided terminal", () => {
   it("opens only known portfolio routes and reports honest contact availability", () => {
     expect(runTerminal(" PROJECTS ", profile).route).toBe("/projects");
+    expect(runTerminal("proyectos", profile).route).toBe("/projects");
+    expect(runTerminal("servicios", profile).route).toBe("/services");
+    expect(runTerminal("limpiar", profile).clear).toBe(true);
     expect(runTerminal("contact", profile).output).toContain(
       "not been published",
     );

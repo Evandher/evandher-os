@@ -1,3 +1,4 @@
+import { Localized } from "@/components/interactive/language";
 import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata(
   "Settings",
@@ -5,5 +6,9 @@ export const metadata = pageMetadata(
   "/settings",
 );
 export default function Settings() {
-  return <h1>Desktop settings</h1>;
+  return (
+    <Localized>
+      <h1>Desktop settings</h1>
+    </Localized>
+  );
 }

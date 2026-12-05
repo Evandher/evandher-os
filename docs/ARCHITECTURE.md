@@ -31,3 +31,9 @@ The résumé prints from its reader document, excluding desktop chrome. Reduced 
 No secrets or writable API exists. Trusted MDX is reviewed as code. React escapes text and JSON-LD escapes `<`. X-Frame-Options SAMEORIGIN enables the local app readers while preventing cross-origin embedding. MIME sniffing and unnecessary device access remain disabled. A strict CSP with deliberate script hashes/nonces is deferred.
 
 CI checks formatting, lint, types, units, build and Chromium E2E. Set a real HTTPS NEXT_PUBLIC_SITE_URL before publication. No public deployment or repository publication is authorized by the local redesign.
+
+## Bilingual presentation
+
+`LanguageProvider` resolves English/Spanish from `evandher-language` or browser preference and updates the document language. Native storage events synchronize app frames; a same-document event updates the desktop. Server snapshots remain deterministic. `Localized` maps presentation nodes through a reviewed local Spanish dictionary, keeping React ownership, element keys, callbacks, route paths and filter values intact. It does not mutate rendered DOM or call a translation service. Each interactive rendering boundary participates; Server Components and MDX stay server compiled. Code and user terminal input are excluded.
+
+The same URLs support both languages; static metadata and server HTML retain English as their baseline. Translated UI appears when the desktop hydrates. This does not introduce Spanish-specific SEO routes or duplicate sitemap entries. Any future locale-specific indexing should be designed separately.

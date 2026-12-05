@@ -1,3 +1,4 @@
+import { Localized } from "@/components/interactive/language";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projects } from "@/data/projects";
@@ -34,72 +35,76 @@ export default async function ProjectPage({ params }: Props) {
     ...(base ? { url: `${base}/projects/${slug}` } : {}),
   };
   return (
-    <>
-      <Breadcrumbs section="projects" label={project.name} />
-      <header className="detail-heading">
-        <p className="eyebrow">CASE STUDY / {project.category.toUpperCase()}</p>
-        <h1>{project.name}</h1>
-        <p className="detail-subtitle">{project.subtitle}</p>
-        <p className="lead">{project.description}</p>
-      </header>
-      <figure className="detail-cover" style={{ margin: 0 }}>
-        <ProjectVisual variant={project.cover} />
-        <figcaption className="cover-caption">
-          Conceptual cover illustration · Not an application screenshot
-        </figcaption>
-      </figure>
-      <div className="case-layout">
-        <aside className="case-aside">
-          <div>
-            <h2>Project context</h2>
-            <Badge>{project.status}</Badge>
-            <p className="content-note">
-              A personal project. Unverified implementation details are marked
-              as pending.
-            </p>
-          </div>
-          <div>
-            <h2>Technologies & disciplines</h2>
-            <ul>
-              {project.technologies.map((technology) => (
-                <li key={technology}>{technology}</li>
-              ))}
-            </ul>
-          </div>
-          {(project.repository || project.demo) && (
+    <Localized>
+      <>
+        <Breadcrumbs section="projects" label={project.name} />
+        <header className="detail-heading">
+          <p className="eyebrow">
+            CASE STUDY / {project.category.toUpperCase()}
+          </p>
+          <h1>{project.name}</h1>
+          <p className="detail-subtitle">{project.subtitle}</p>
+          <p className="lead">{project.description}</p>
+        </header>
+        <figure className="detail-cover" style={{ margin: 0 }}>
+          <ProjectVisual variant={project.cover} />
+          <figcaption className="cover-caption">
+            Conceptual cover illustration · Not an application screenshot
+          </figcaption>
+        </figure>
+        <div className="case-layout">
+          <aside className="case-aside">
             <div>
-              <h2>Links</h2>
-              {project.repository && (
-                <a className="text-link" href={project.repository}>
-                  Repository
-                </a>
-              )}
-              {project.demo && (
-                <a className="text-link" href={project.demo}>
-                  Live demo
-                </a>
-              )}
+              <h2>Project context</h2>
+              <Badge>{project.status}</Badge>
+              <p className="content-note">
+                A personal project. Unverified implementation details are marked
+                as pending.
+              </p>
             </div>
-          )}
-        </aside>
-        <article className="prose case-content">
-          <Content />
-        </article>
-      </div>
-      <nav className="case-navigation" aria-label="Project navigation">
-        <Link href="/projects" className="text-link">
-          All projects
-        </Link>
-        <Link href={`/projects/${next.slug}`} className="text-link">
-          Next: {next.name}
-        </Link>
-      </nav>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structured).replace(/</g, "\\u003c"),
-        }}
-      />
-    </>
+            <div>
+              <h2>Technologies & disciplines</h2>
+              <ul>
+                {project.technologies.map((technology) => (
+                  <li key={technology}>{technology}</li>
+                ))}
+              </ul>
+            </div>
+            {(project.repository || project.demo) && (
+              <div>
+                <h2>Links</h2>
+                {project.repository && (
+                  <a className="text-link" href={project.repository}>
+                    Repository
+                  </a>
+                )}
+                {project.demo && (
+                  <a className="text-link" href={project.demo}>
+                    Live demo
+                  </a>
+                )}
+              </div>
+            )}
+          </aside>
+          <article className="prose case-content">
+            <Content />
+          </article>
+        </div>
+        <nav className="case-navigation" aria-label="Project navigation">
+          <Link href="/projects" className="text-link">
+            All projects
+          </Link>
+          <Link href={`/projects/${next.slug}`} className="text-link">
+            Next: {next.name}
+          </Link>
+        </nav>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structured).replace(/</g, "\\u003c"),
+          }}
+        />
+      </>
+    </Localized>
   );
 }

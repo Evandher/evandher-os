@@ -1,3 +1,4 @@
+import { Localized } from "@/components/interactive/language";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -13,16 +14,22 @@ export function ButtonLink({
   className?: string;
 }) {
   return (
-    <Link
-      href={href}
-      className={`button ${secondary ? "button-secondary" : "button-primary"} ${className}`}
-    >
-      {children}
-    </Link>
+    <Localized>
+      <Link
+        href={href}
+        className={`button ${secondary ? "button-secondary" : "button-primary"} ${className}`}
+      >
+        {children}
+      </Link>
+    </Localized>
   );
 }
 export function Badge({ children }: { children: ReactNode }) {
-  return <span className="badge">{children}</span>;
+  return (
+    <Localized>
+      <span className="badge">{children}</span>
+    </Localized>
+  );
 }
 export function SectionHeading({
   index,
@@ -40,23 +47,25 @@ export function SectionHeading({
   linkLabel?: string;
 }) {
   return (
-    <div className="section-heading">
-      <div>
-        {(index || eyebrow) && (
-          <p className="eyebrow">
-            {index && <span>{index} / </span>}
-            {eyebrow}
-          </p>
+    <Localized>
+      <div className="section-heading">
+        <div>
+          {(index || eyebrow) && (
+            <p className="eyebrow">
+              {index && <span>{index} / </span>}
+              {eyebrow}
+            </p>
+          )}
+          <h2>{title}</h2>
+          {children && <p className="section-description">{children}</p>}
+        </div>
+        {href && (
+          <Link className="text-link" href={href}>
+            {linkLabel ?? "Explore"}
+          </Link>
         )}
-        <h2>{title}</h2>
-        {children && <p className="section-description">{children}</p>}
       </div>
-      {href && (
-        <Link className="text-link" href={href}>
-          {linkLabel ?? "Explore"}
-        </Link>
-      )}
-    </div>
+    </Localized>
   );
 }
 export function PageHeading({
@@ -69,11 +78,13 @@ export function PageHeading({
   children: ReactNode;
 }) {
   return (
-    <header className="page-heading">
-      <p className="eyebrow">{eyebrow}</p>
-      <h1>{title}</h1>
-      <p className="lead">{children}</p>
-    </header>
+    <Localized>
+      <header className="page-heading">
+        <p className="eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+        <p className="lead">{children}</p>
+      </header>
+    </Localized>
   );
 }
 export function Breadcrumbs({
@@ -84,15 +95,17 @@ export function Breadcrumbs({
   label: string;
 }) {
   return (
-    <nav className="breadcrumbs" aria-label="Breadcrumb">
-      <Link href="/">Home</Link>
-      <span aria-hidden="true">/</span>
-      <Link href={`/${section}`}>
-        {section === "projects" ? "Work" : "Lab"}
-      </Link>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{label}</span>
-    </nav>
+    <Localized>
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href={`/${section}`}>
+          {section === "projects" ? "Work" : "Lab"}
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{label}</span>
+      </nav>
+    </Localized>
   );
 }
 export function EmptyState({
@@ -103,9 +116,11 @@ export function EmptyState({
   children: ReactNode;
 }) {
   return (
-    <div className="empty-state">
-      <h3>{title}</h3>
-      <p>{children}</p>
-    </div>
+    <Localized>
+      <div className="empty-state">
+        <h3>{title}</h3>
+        <p>{children}</p>
+      </div>
+    </Localized>
   );
 }

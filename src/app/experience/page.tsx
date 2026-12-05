@@ -1,3 +1,4 @@
+import { Localized } from "@/components/interactive/language";
 import { PageHeading } from "@/components/ui";
 import { ExperienceTimeline, ContactCTA } from "@/components/sections/shared";
 import { profile } from "@/config/site";
@@ -9,15 +10,17 @@ export const metadata = pageMetadata(
 );
 export default function Experience() {
   return (
-    <>
-      <PageHeading
-        eyebrow="EXPERIENCE / ENGINEERING IN PRACTICE"
-        title="Where software meets business."
-      >
-        {profile.experienceSummary}
-      </PageHeading>
-      <ExperienceTimeline />
-      <ContactCTA />
-    </>
+    <Localized>
+      <>
+        <PageHeading
+          eyebrow="EXPERIENCE / ENGINEERING IN PRACTICE"
+          title="Where software meets business."
+        >
+          {profile.experienceSummary}
+        </PageHeading>
+        <ExperienceTimeline />
+        <ContactCTA />
+      </>
+    </Localized>
   );
 }

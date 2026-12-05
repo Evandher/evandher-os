@@ -70,6 +70,12 @@ docs/                  Architecture, design, content, roadmap, QA and ADRs
 
 Server Components are the default. Known project/lab routes are prerendered. A client desktop receives server-rendered content; MDX stays on the server. Allowlisted `/apps/*` readers preserve each application’s local state across focus and minimization. These readers are noindex and excluded from the sitemap. Public routes remain shareable. There is no database or remote CMS. See [architecture](docs/ARCHITECTURE.md) and the [redesign implementation plan](docs/IMPLEMENTATION_PLAN.md).
 
+## Languages
+
+The portfolio supports English and Spanish. The ES / EN selector appears in the menu bar and Settings. It uses the visitor’s browser language initially and remembers an explicit selection locally. Same-origin app documents synchronize changes without resetting windows or filters. English remains the static server-rendered baseline; this is a browser language preference, not separate locale URLs.
+
+Spanish copy lives in `src/locales/es.json`. `Localized` translates React presentation text and accessible labels while preserving IDs, route paths, form values, component keys and handlers. Keep technical names/code and user-entered terminal commands unchanged. New display copy needs a dictionary entry; dynamic window/count labels use the patterns in `src/lib/i18n.ts`. Quote email subject/body also follow the selected language. Terminal commands accept English and Spanish aliases.
+
 ## Configuration and content
 
 Edit `src/config/site.ts` for verified email, GitHub, LinkedIn, availability and an optional real résumé PDF path. Empty channels are omitted. The verified email receives service quote requests through a prefilled mailto link. Missing channels remain omitted, with no simulated form. Printing works without a PDF download.

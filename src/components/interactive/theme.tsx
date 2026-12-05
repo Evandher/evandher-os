@@ -1,4 +1,6 @@
 "use client";
+import { Localized } from "@/components/interactive/language";
+
 import { useSyncExternalStore } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 
@@ -63,27 +65,29 @@ export function ThemePicker() {
     () => "dark" as const,
   );
   return (
-    <fieldset className="theme-picker">
-      <legend className="sr-only">Color theme</legend>
-      {(
-        [
-          { value: "dark", Icon: Moon },
-          { value: "light", Icon: Sun },
-          { value: "system", Icon: Monitor },
-        ] as const
-      ).map(({ value, Icon }) => (
-        <button
-          key={value}
-          type="button"
-          aria-label={`${value[0].toUpperCase()}${value.slice(1)} theme`}
-          aria-pressed={theme === value}
-          onClick={() => applyTheme(value)}
-          title={`${value[0].toUpperCase()}${value.slice(1)} theme`}
-        >
-          <Icon size={16} aria-hidden="true" />
-        </button>
-      ))}
-    </fieldset>
+    <Localized>
+      <fieldset className="theme-picker">
+        <legend className="sr-only">Color theme</legend>
+        {(
+          [
+            { value: "dark", Icon: Moon },
+            { value: "light", Icon: Sun },
+            { value: "system", Icon: Monitor },
+          ] as const
+        ).map(({ value, Icon }) => (
+          <button
+            key={value}
+            type="button"
+            aria-label={`${value[0].toUpperCase()}${value.slice(1)} theme`}
+            aria-pressed={theme === value}
+            onClick={() => applyTheme(value)}
+            title={`${value[0].toUpperCase()}${value.slice(1)} theme`}
+          >
+            <Icon size={16} aria-hidden="true" />
+          </button>
+        ))}
+      </fieldset>
+    </Localized>
   );
 }
 
